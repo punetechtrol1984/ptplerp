@@ -1,0 +1,158 @@
+from datetime import date, datetime
+from decimal import Decimal
+from dbconnect import get_connection
+
+INDUSTRY_TYPES = [
+    "ATOMIC ENERGY & NUCLEAR POWER",
+    "AUTOMOBILES & ANCILLARIES",
+    "BOILER",
+    "BREWERY & DISTILLERY",
+    "BUILDING AUTOMATION",
+    "CEMENT",
+    "CHEMICAL",
+    "DAIRY",
+    "DISTRIBUTORS & DEALERS",
+    "ENGINEERING",
+    "FERTILIZER",
+    "GAS & PETROCHEMICALS",
+    "HYDRAULIC",
+    "MARINE SHIPBUILDING AND DEFENCE",
+    "METAL & STEEL",
+    "MINING",
+    "OIL",
+    "PAPER & PULP",
+    "PHARMA & DRUG",
+    "STEAM AND POWER GENERATION",
+    "SUGAR",
+    "SYNTHETIC FIBER AND TEXTILE",
+    "TELECOMMUNICATION",
+    "WATER AND WASTE WATER TREATMENT",
+    "AGRO AND FOOD",
+]
+
+DECIMAL_FIELDS = [
+    "total_qty", "total_po_value", "discount", "discounted_price", "effective_discount"
+]
+
+DATE_FIELDS = ["po_date", "reference_date", "checklist_date"]
+
+TEXT_FIELDS = [
+    "customer", "po_no", "sales_unit", "our_ref_no", "distributed_involvement",
+    "industry_type", "product_name", "remark", "payment_terms", "ld_applicable",
+    "ld_details", "bank_guarantee", "c1_cpg", "format_enclosed", "advance_received",
+    "price_basis", "freight", "freight_mode", "packing_charges", "packing_Type", "transit_insurance",
+    "pre_despatch_intimation", "transportation", "name_of_transporter",
+    "delivery_period", "warranty", "tax_igst", "tax_sgst", "tax_cgst",
+    "tax_sez", "tax_me", "po_tax_confirms", "gst_no_bill_to", "gst_no_ship_to",
+    "bill_to_party", "ship_to_party", "oa_points", "special_instruction",
+    "inspection", "inspection_charges", "tpi_charges", "inspection_agency_details",
+    "doc_spada", "docs_before_manufacturing", "docs_prior_to_despatch",
+    "doc_manuals_copies", "docs_from_factory", "prepared_by",
+]
+
+ALL_FIELDS = TEXT_FIELDS + DATE_FIELDS + DECIMAL_FIELDS
+
+
+def serialize_value(val):
+    if isinstance(val, (date, datetime)):
+        return val.isoformat()
+    if isinstance(val, Decimal):
+        return float(val)
+    return val
+
+
+def row_to_dict(cursor, row):
+    columns = [col[0] for col in cursor.description]
+    return {col: serialize_value(val) for col, val in zip(columns, row)}
+
+
+def clean_payload(data):
+    cleaned = {}
+    for field in TEXT_FIELDS:
+        val = data.get(field)
+        cleaned[field] = str(val).strip() if val not in (None, "") else None
+    for field in DATE_FIELDS:
+        val = data.get(field)
+        cleaned[field] = val if val not in (None, "") else None
+    for field in DECIMAL_FIELDS:
+        val = data.get(field)
+        if val in (None, ""):
+            cleaned[field] = None
+        else:
+            try:
+                cleaned[field] = float(val)
+            except (ValueError, TypeError):
+                cleaned[field] = None
+    return cleaned
+
+
+def fetch_user_checklists(username):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT id, customer, po_no, po_date, our_ref_no, total_po_value, prepared_by, created_at
+            FROM dbo.POChecklist
+            WHERE prepared_by = ?
+            ORDER BY id DESC
+        """, (username,))
+        return [row_to_dict(cur, r) for r in cur.fetchall()]
+
+
+def fetch_recent_user_checklists(username, from_date=None, to_date=None):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        if from_date and to_date:
+            cur.execute("""
+                SELECT id, customer, po_no, po_date, our_ref_no, industry_type, total_po_value, created_at
+                FROM dbo.POChecklist
+                WHERE prepared_by = ? AND CAST(created_at AS DATE) BETWEEN ? AND ?
+                ORDER BY id DESC
+            """, (username, from_date, to_date))
+        else:
+            cur.execute("""
+                SELECT id, customer, po_no, po_date, our_ref_no, industry_type, total_po_value, created_at
+                FROM dbo.POChecklist
+                WHERE prepared_by = ? AND created_at >= DATEADD(day, -5, GETDATE())
+                ORDER BY id DESC
+            """, (username,))
+        return [row_to_dict(cur, r) for r in cur.fetchall()]
+
+
+def fetch_checklist_by_id(checklist_id, username):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM dbo.POChecklist WHERE id = ? AND prepared_by = ?", (checklist_id, username))
+        row = cur.fetchone()
+        return row_to_dict(cur, row) if row else None
+
+
+def insert_checklist(cleaned):
+    cols = ", ".join(ALL_FIELDS)
+    placeholders = ", ".join(["?"] * len(ALL_FIELDS))
+    values = [cleaned[f] for f in ALL_FIELDS]
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute(f"INSERT INTO dbo.POChecklist ({cols}) OUTPUT INSERTED.id VALUES ({placeholders})", values)
+        new_id = cur.fetchone()[0]
+        conn.commit()
+    return new_id
+
+
+def update_checklist_by_id(checklist_id, username, cleaned):
+    set_clause = ", ".join([f"{f} = ?" for f in ALL_FIELDS]) + ", updated_at = GETDATE()"
+    values = [cleaned[f] for f in ALL_FIELDS] + [checklist_id, username]
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute(f"UPDATE dbo.POChecklist SET {set_clause} WHERE id = ? AND prepared_by = ?", values)
+        updated = cur.rowcount > 0
+        conn.commit()
+    return updated
+
+
+def delete_checklist_by_id(checklist_id, username):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM dbo.POChecklist WHERE id = ? AND prepared_by = ?", (checklist_id, username))
+        deleted = cur.rowcount > 0
+        conn.commit()
+    return deleted

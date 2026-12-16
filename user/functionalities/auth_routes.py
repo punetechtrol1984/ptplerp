@@ -1,0 +1,63 @@
+import os
+import random
+import string
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+from flask import Blueprint, Response, jsonify, redirect, request, send_from_directory, session, url_for
+from user.queries.user_queries import get_user_for_login
+
+auth_bp = Blueprint("auth", __name__)
+ph = PasswordHasher()
+FRONTEND_USER_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "frontend", "user")
+
+
+@auth_bp.route("/login")
+def login_page():
+    if "user" in session:
+        return redirect(url_for("profile.home"))
+    return send_from_directory(FRONTEND_USER_DIR, "login.html")
+
+
+@auth_bp.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("auth.login_page"))
+
+
+@auth_bp.route("/api/captcha")
+def get_captcha():
+    code = "".join(random.choices(string.ascii_uppercase + string.digits, k=5))
+    session["captcha"] = code
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="140" height="44" viewBox="0 0 140 44">
+      <rect width="140" height="44" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+      <line x1="10" y1="12" x2="130" y2="32" stroke="#f87171" stroke-width="1.5"/>
+      <line x1="15" y1="34" x2="125" y2="10" stroke="#fca5a5" stroke-width="1.5"/>
+      <text x="70" y="29" text-anchor="middle" font-family="monospace" font-size="22" font-weight="bold" letter-spacing="5" fill="#991b1b">{code}</text>
+    </svg>'''
+    return Response(svg, mimetype="image/svg+xml")
+
+
+@auth_bp.route("/api/login", methods=["POST"])
+def api_login():
+    data = request.get_json(force=True) or {}
+    username = (data.get("username") or "").strip()
+    password = data.get("password") or ""
+    captcha = (data.get("captcha") or "").strip().upper()
+
+    expected_captcha = session.get("captcha", "")
+    session.pop("captcha", None)
+    if not expected_captcha or captcha != expected_captcha:
+        return jsonify({"error": "Invalid CAPTCHA"}), 400
+
+    row = get_user_for_login(username)
+    if not row:
+        return jsonify({"error": "Invalid username or password"}), 401
+    try:
+        ph.verify(row[1], password)
+    except VerifyMismatchError:
+        return jsonify({"error": "Invalid username or password"}), 401
+
+    session["user"] = row[0]
+    session["fullname"] = row[2] or row[0]
+    session["administrator"] = bool(row[3])
+    return jsonify({"message": "Login successful", "user": row[0]})

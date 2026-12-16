@@ -1,0 +1,84 @@
+import os
+from argon2 import PasswordHasher
+from flask import Blueprint, jsonify, redirect, request, send_from_directory, session, url_for
+from admin.queries.admin_queries import (
+    create_user,
+    delete_user,
+    is_user_admin,
+    list_all_users,
+    reset_user_password,
+    update_user,
+)
+from user.queries.checklist_queries import row_to_dict
+
+admin_bp = Blueprint("admin", __name__)
+ph = PasswordHasher()
+FRONTEND_ADMIN_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "admin")
+
+
+@admin_bp.route("/admin")
+@admin_bp.route("/admin/users")
+def admin_page():
+    if not is_user_admin(session.get("user")):
+        return redirect(url_for("profile.home"))
+    return send_from_directory(FRONTEND_ADMIN_DIR, "users.html")
+
+
+@admin_bp.route("/api/users", methods=["GET"])
+def api_list_users():
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    return jsonify(list_all_users(row_to_dict))
+
+
+@admin_bp.route("/api/users", methods=["POST"])
+def api_create_user():
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json(force=True) or {}
+    username = (data.get("username") or "").strip()
+    fullname = (data.get("fullname") or "").strip() or None
+    email = (data.get("email") or "").strip() or None
+    password = data.get("password") or ""
+    administrator = 1 if data.get("administrator") else 0
+
+    if not username or not password:
+        return jsonify({"error": "Username and password are required"}), 400
+
+    ok, msg = create_user(username, fullname, email, ph.hash(password), administrator)
+    return jsonify({"message" if ok else "error": msg}), 201 if ok else 400
+
+
+@admin_bp.route("/api/users/<int:user_id>", methods=["PUT"])
+def api_update_user(user_id):
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json(force=True) or {}
+    username = (data.get("username") or "").strip()
+    fullname = (data.get("fullname") or "").strip() or None
+    email = (data.get("email") or "").strip() or None
+    administrator = 1 if data.get("administrator") else 0
+
+    if not username:
+        return jsonify({"error": "Username is required"}), 400
+
+    ok, code, msg = update_user(user_id, username, fullname, email, administrator)
+    return jsonify({"message" if ok else "error": msg}), code
+
+
+@admin_bp.route("/api/users/<int:user_id>/reset-password", methods=["POST"])
+def api_reset_user_password(user_id):
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json(force=True) or {}
+    new_pw = data.get("password") or "123456"
+    ok, msg = reset_user_password(user_id, ph.hash(new_pw))
+    return jsonify({"message" if ok else "error": msg}), 200 if ok else 404
+
+
+@admin_bp.route("/api/users/<int:user_id>", methods=["DELETE"])
+def api_delete_user(user_id):
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    ok, code, msg = delete_user(user_id, session.get("user"))
+    return jsonify({"message" if ok else "error": msg}), code

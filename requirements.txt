@@ -1,0 +1,7 @@
+flask
+pyodbc
+openpyxl
+argon2-cffi
+xhtml2pdf
+waitress
+gunicorn
