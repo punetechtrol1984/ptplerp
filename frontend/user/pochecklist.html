@@ -954,16 +954,22 @@
 
         const modal = document.getElementById("listModal");
         document.getElementById("btnLoadList").addEventListener("click", async () => {
-            const res = await fetch("/api/checklists");
-            const rows = await res.json();
-            const tbody = document.getElementById("savedListBody");
-            tbody.innerHTML = "";
-            if (rows.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No saved checklists yet.</td></tr>';
-            } else {
-                rows.forEach(r => {
-                    const tr = document.createElement("tr");
-                    tr.innerHTML = `
+            const btn = document.getElementById("btnLoadList");
+            if (btn.disabled) return;
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Loading...";
+            try {
+                const res = await fetch("/api/checklists");
+                const rows = await res.json();
+                const tbody = document.getElementById("savedListBody");
+                tbody.innerHTML = "";
+                if (rows.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No saved checklists yet.</td></tr>';
+                } else {
+                    rows.forEach(r => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
             <td>${r.id}</td>
             <td>${r.customer || ""}</td>
             <td>${r.po_no || ""}</td>
@@ -976,7 +982,11 @@
                     tbody.appendChild(tr);
                 });
             }
-            modal.style.display = "flex";
+                modal.style.display = "flex";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
         });
 
         document.getElementById("btnCloseModal").addEventListener("click", () => {

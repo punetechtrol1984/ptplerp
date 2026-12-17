@@ -296,7 +296,7 @@
                     <td>
                         <div class="action-btns">
                             <button type="button" class="btn-view" onclick="viewChecklist(${r.id})">View</button>
-                            <button type="button" class="btn-view btn-email" onclick="openEmailModal(${r.id})">Email</button>
+                            <button type="button" class="btn-view btn-email" onclick="openEmailModal(${r.id}, this)">Email</button>
                         </div>
                     </td>
                 `;
@@ -323,13 +323,26 @@
         let selectedChecklist = null;
         const emailModal = document.getElementById("emailModal");
 
-        window.openEmailModal = async function (id) {
-            const res = await fetch(`/api/checklists/${id}`);
-            if (!res.ok) return alert("Failed to load checklist");
-            selectedChecklist = await res.json();
-            document.getElementById("emailSubject").value = `Checklist : ${selectedChecklist.customer || ""}-${selectedChecklist.po_no || ""}`;
-            document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${selectedChecklist.customer || ""}\nPO No. : ${selectedChecklist.po_no || ""}\nThanks and Regards,\nPune Techtrol Private Limited,\n${currentFullname || userBadge.textContent}.`;
-            emailModal.style.display = "flex";
+        window.openEmailModal = async function (id, btn) {
+            if (btn && btn.disabled) return;
+            const origText = btn ? btn.textContent : "Email";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Loading...";
+            }
+            try {
+                const res = await fetch(`/api/checklists/${id}`);
+                if (!res.ok) return alert("Failed to load checklist");
+                selectedChecklist = await res.json();
+                document.getElementById("emailSubject").value = `Checklist : ${selectedChecklist.customer || ""}-${selectedChecklist.po_no || ""}`;
+                document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${selectedChecklist.customer || ""}\nPO No. : ${selectedChecklist.po_no || ""}\nThanks and Regards,\nPune Techtrol Private Limited,\n${currentFullname || userBadge.textContent}.`;
+                emailModal.style.display = "flex";
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            }
         };
 
         document.getElementById("btnCloseEmail").addEventListener("click", () => {
