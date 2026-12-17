@@ -137,7 +137,7 @@
                 <span class="hamburger-line"></span>
                 <span class="hamburger-line"></span>
             </button>
-            <span class="topbar-brand">PTPL — PO Checklist List</span>
+            <a href="/" class="topbar-brand" style="text-decoration:none; color:#ffffff;">PTPL — PO Checklist List</a>
         </div>
         <div class="topbar-right" style="position: relative;">
             <button type="button" class="user-badge" id="userBadge" style="cursor:pointer;">—</button>
@@ -192,6 +192,7 @@
                                 <th>Our Ref No</th>
                                 <th>Industry Type</th>
                                 <th>Total PO Value</th>
+                                <th class="admin-only" style="display:none;">Prepared By</th>
                                 <th>Submitted At</th>
                                 <th>Action</th>
                             </tr>
@@ -204,26 +205,31 @@
     </main>
 
     <div id="emailModal" class="view-modal">
-        <div class="view-modal-content" style="max-width: 480px;">
+        <div class="view-modal-content" style="max-width: 680px; width: 92%;">
             <div class="view-modal-header">
                 <h3 style="margin:0; font-size:16px;">Send Checklist via Email</h3>
                 <button type="button" id="btnCloseEmail" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
             </div>
-            <div class="view-modal-body">
+            <div class="view-modal-body" style="padding: 20px;">
                 <form id="emailForm" autocomplete="off">
-                    <div style="margin-bottom: 10px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Receiver Email ID</label>
-                        <input type="email" id="emailTo" required style="width:100%; padding:8px; border:1px solid #fca5a5; border-radius:4px;" />
-                    </div>
-                    <div style="margin-bottom: 10px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Subject</label>
-                        <input type="text" id="emailSubject" value="CHECK LIST COVER NOTE" required style="width:100%; padding:8px; border:1px solid #fca5a5; border-radius:4px;" />
+                    <div id="emailModalStatus" style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:4px; font-size:13px; font-weight:600;"></div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="display:block; font-weight:600; margin-bottom:4px;">Receiver Email ID(s)</label>
+                        <input type="text" id="emailTo" required placeholder="Separate multiple emails with comma or space" style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
                     </div>
                     <div style="margin-bottom: 12px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Body</label>
-                        <textarea id="emailBody" rows="3" placeholder="Optional message..." style="width:100%; padding:8px; border:1px solid #fca5a5; border-radius:4px;"></textarea>
+                        <label style="display:block; font-weight:600; margin-bottom:4px;">CC Email ID(s) (optional)</label>
+                        <input type="text" id="emailCc" placeholder="Optional CC emails separated by comma or space" style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
                     </div>
-                    <button type="submit" id="btnSendEmail" class="btn-view" style="width:100%; padding:9px; font-size:14px;">Send Email</button>
+                    <div style="margin-bottom: 12px;">
+                        <label style="display:block; font-weight:600; margin-bottom:4px;">Subject</label>
+                        <input type="text" id="emailSubject" value="CHECK LIST COVER NOTE" required style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
+                    </div>
+                    <div style="margin-bottom: 14px;">
+                        <label style="display:block; font-weight:600; margin-bottom:4px;">Body</label>
+                        <textarea id="emailBody" rows="6" placeholder="Optional message..." style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;"></textarea>
+                    </div>
+                    <button type="submit" id="btnSendEmail" class="btn-view" style="width:100%; padding:10px; font-size:15px;">Send Email</button>
                 </form>
             </div>
         </div>
@@ -259,12 +265,13 @@
         });
 
         let allRows = [];
+        let isAdmin = false;
 
         function renderRows(rows) {
             const tbody = document.getElementById("listBody");
             tbody.innerHTML = "";
             if (rows.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">No submissions found.</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="${isAdmin ? 10 : 9}" style="text-align:center;">No submissions found.</td></tr>`;
                 return;
             }
             rows.forEach(r => {
@@ -277,6 +284,7 @@
                     <td>${r.our_ref_no || ""}</td>
                     <td>${r.industry_type || ""}</td>
                     <td>${r.total_po_value ?? ""}</td>
+                    <td class="admin-only" style="display:${isAdmin ? "table-cell" : "none"};">${r.prepared_by || ""}</td>
                     <td>${(r.created_at || "").slice(0, 10)}</td>
                     <td>
                         <div class="action-btns">
@@ -324,14 +332,21 @@
         document.getElementById("emailForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const btn = document.getElementById("btnSendEmail");
+            const statusEl = document.getElementById("emailModalStatus");
             btn.disabled = true;
             btn.textContent = "Sending...";
+            statusEl.style.display = "block";
+            statusEl.style.background = "#fef3c7";
+            statusEl.style.color = "#92400e";
+            statusEl.style.border = "1px solid #fcd34d";
+            statusEl.textContent = "Sending email, please wait...";
             try {
                 const res = await fetch("/api/send-email", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         to: document.getElementById("emailTo").value.trim(),
+                        cc: document.getElementById("emailCc").value.trim(),
                         subject: document.getElementById("emailSubject").value,
                         body: document.getElementById("emailBody").value,
                         checklist: selectedChecklist,
@@ -375,7 +390,11 @@
                 sessionStorage.setItem("ptpl_user", d.username);
             }
             if (d.administrator) {
-                document.querySelectorAll(".admin-only").forEach(el => el.style.display = "block");
+                isAdmin = true;
+                document.querySelectorAll(".admin-only").forEach(el => {
+                    el.style.display = (el.tagName === "TH" || el.tagName === "TD") ? "table-cell" : "block";
+                });
+                renderRows(allRows);
             }
         });
 
@@ -387,6 +406,9 @@
         document.getElementById("toDate").value = fmt(today);
 
         function loadChecklistsByDate() {
+            const btn = document.getElementById("btnFilterDates");
+            btn.disabled = true;
+            btn.textContent = "Loading...";
             const from = document.getElementById("fromDate").value;
             const to = document.getElementById("toDate").value;
             const qs = from && to ? `?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}` : "";
@@ -395,6 +417,10 @@
                 .then(rows => {
                     allRows = rows;
                     renderRows(allRows);
+                })
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.textContent = "Filter";
                 });
         }
 

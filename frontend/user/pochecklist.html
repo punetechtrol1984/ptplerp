@@ -12,7 +12,7 @@
     <header class="toolbar no-print">
         <div class="toolbar-left">
             <button type="button" id="btnMenu" class="hamburger-btn" aria-label="Menu">&#9776;</button>
-            <span class="brand">PTPL Checklist</span>
+            <a href="/" class="brand" style="text-decoration:none; color:#ffffff;">PTPL Checklist</a>
             <span id="recordBadge" class="badge">New Record</span>
         </div>
         <div class="topbar-right" style="position: relative;">
@@ -516,30 +516,37 @@
 
     <!-- Email Modal -->
     <div id="emailModal" class="modal no-print" style="display:none;">
-        <div class="modal-content" style="max-width: 480px;">
+        <div class="modal-content" style="max-width: 680px; width: 92%;">
             <div class="modal-header">
                 <h2>Send Checklist via Email</h2>
                 <button type="button" id="btnCloseEmailModal" class="btn-close">&times;</button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body" style="padding: 20px;">
                 <form id="emailForm" autocomplete="off">
-                    <div style="margin-bottom: 10px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Receiver Email ID
+                    <div id="emailModalStatus" style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:4px; font-size:13px; font-weight:600;"></div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="display:block; font-weight:600; margin-bottom:4px;">Receiver Email ID(s)
                             (optional)</label>
-                        <input type="email" id="emailTo" placeholder="Leave blank to save without emailing"
-                            style="width:100%; padding:7px; border:1px solid #fca5a5; border-radius:4px;" />
-                    </div>
-                    <div style="margin-bottom: 10px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Subject</label>
-                        <input type="text" id="emailSubject" value="CHECK LIST COVER NOTE" required
-                            style="width:100%; padding:7px; border:1px solid #fca5a5; border-radius:4px;" />
+                        <input type="text" id="emailTo" placeholder="Separate multiple emails with comma or space (leave blank to save only)"
+                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
                     </div>
                     <div style="margin-bottom: 12px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Body</label>
-                        <textarea id="emailBody" rows="3" placeholder="Optional message..."
-                            style="width:100%; padding:7px; border:1px solid #fca5a5; border-radius:4px;"></textarea>
+                        <label style="display:block; font-weight:600; margin-bottom:4px;">CC Email ID(s)
+                            (optional)</label>
+                        <input type="text" id="emailCc" placeholder="Optional CC emails separated by comma or space"
+                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
                     </div>
-                    <button type="submit" id="btnSendEmail" class="btn btn-primary" style="width:100%;">Send
+                    <div style="margin-bottom: 12px;">
+                        <label style="display:block; font-weight:600; margin-bottom:4px;">Subject</label>
+                        <input type="text" id="emailSubject" value="CHECK LIST COVER NOTE" required
+                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
+                    </div>
+                    <div style="margin-bottom: 14px;">
+                        <label style="display:block; font-weight:600; margin-bottom:4px;">Body</label>
+                        <textarea id="emailBody" rows="6" placeholder="Optional message..."
+                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;"></textarea>
+                    </div>
+                    <button type="submit" id="btnSendEmail" class="btn btn-primary" style="width:100%; padding:10px; font-size:15px;">Send
                         Email</button>
                 </form>
             </div>
@@ -766,6 +773,12 @@
                 window.open(`/api/checklists/${currentId}/pdf`, "_blank");
                 return;
             }
+            const printBtn = document.getElementById("btnPrint");
+            const origText = printBtn ? printBtn.textContent : "";
+            if (printBtn) {
+                printBtn.disabled = true;
+                printBtn.textContent = "Generating PDF...";
+            }
             try {
                 const res = await fetch("/api/checklists/preview-pdf", {
                     method: "POST",
@@ -778,6 +791,11 @@
                 window.open(url, "_blank");
             } catch (err) {
                 showToast(err.message, true);
+            } finally {
+                if (printBtn) {
+                    printBtn.disabled = false;
+                    printBtn.textContent = origText;
+                }
             }
         }
 
@@ -836,22 +854,50 @@
         });
 
         const emailModal = document.getElementById("emailModal");
+        const emailModalStatus = document.getElementById("emailModalStatus");
+        function setEmailStatus(msg, type) {
+            if (!msg) {
+                emailModalStatus.style.display = "none";
+                emailModalStatus.textContent = "";
+                return;
+            }
+            emailModalStatus.style.display = "block";
+            emailModalStatus.textContent = msg;
+            if (type === "error") {
+                emailModalStatus.style.background = "#fee2e2";
+                emailModalStatus.style.color = "#991b1b";
+                emailModalStatus.style.border = "1px solid #fca5a5";
+            } else if (type === "success") {
+                emailModalStatus.style.background = "#dcfce7";
+                emailModalStatus.style.color = "#166534";
+                emailModalStatus.style.border = "1px solid #86efac";
+            } else {
+                emailModalStatus.style.background = "#fef3c7";
+                emailModalStatus.style.color = "#92400e";
+                emailModalStatus.style.border = "1px solid #fcd34d";
+            }
+        }
         document.getElementById("btnCloseEmailModal").addEventListener("click", () => {
+            setEmailStatus("");
             emailModal.style.display = "none";
         });
         document.getElementById("emailForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const sendBtn = document.getElementById("btnSendEmail");
+            if (sendBtn.disabled) return;
             sendBtn.disabled = true;
-            sendBtn.textContent = "Submitting...";
             const payload = getFormData();
             const toEmail = document.getElementById("emailTo").value.trim();
+            const ccEmail = document.getElementById("emailCc").value.trim();
+            const wasNew = !currentId;
 
             try {
                 let recordId = currentId;
                 let finalMsg = "";
 
                 if (!currentId) {
+                    sendBtn.textContent = "Submitting...";
+                    setEmailStatus("Saving PO Checklist...", "info");
                     const dbRes = await fetch("/api/checklists", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -859,16 +905,20 @@
                     });
                     const dbResult = await dbRes.json();
                     if (!dbRes.ok) throw new Error(dbResult.error || "Submit failed");
+                    currentId = dbResult.id;
                     recordId = dbResult.id;
                     finalMsg = dbResult.message + " (draft cleared)";
                 }
 
                 if (toEmail) {
+                    sendBtn.textContent = "Sending Email...";
+                    setEmailStatus("Sending email, please wait...", "info");
                     const emailRes = await fetch("/api/send-email", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
                             to: toEmail,
+                            cc: ccEmail,
                             subject: document.getElementById("emailSubject").value,
                             body: document.getElementById("emailBody").value,
                             checklist: { ...payload, id: recordId },
@@ -877,15 +927,25 @@
                     const emailResult = await emailRes.json();
                     if (!emailRes.ok) throw new Error(emailResult.error || "Email failed");
                     finalMsg = finalMsg ? `${finalMsg} & ${emailResult.message}` : emailResult.message;
+                    setEmailStatus("Email sent successfully!", "success");
+                    await new Promise(r => setTimeout(r, 1200));
                 }
 
+                setEmailStatus("");
                 emailModal.style.display = "none";
                 document.getElementById("emailForm").reset();
                 document.getElementById("emailSubject").value = "CHECK LIST COVER NOTE";
-                if (!currentId) resetForm();
+                if (wasNew) resetForm();
                 showToast(finalMsg || "Done");
             } catch (err) {
-                showToast(err.message, true);
+                setEmailStatus(err.message, "error");
+                showToast(err.message + " — Opening new checklist form.", true);
+                await new Promise(r => setTimeout(r, 1500));
+                setEmailStatus("");
+                emailModal.style.display = "none";
+                document.getElementById("emailForm").reset();
+                document.getElementById("emailSubject").value = "CHECK LIST COVER NOTE";
+                resetForm();
             } finally {
                 sendBtn.disabled = false;
                 sendBtn.textContent = "Send Email";
@@ -939,6 +999,12 @@
                 window.open(`/api/checklists/${currentId}/pdf`, "_blank");
                 return;
             }
+            const printBtn = document.getElementById("btnPrint");
+            const origText = printBtn ? printBtn.textContent : "";
+            if (printBtn) {
+                printBtn.disabled = true;
+                printBtn.textContent = "Generating PDF...";
+            }
             try {
                 const res = await fetch("/api/checklists/preview-pdf", {
                     method: "POST",
@@ -951,6 +1017,11 @@
                 window.open(url, "_blank");
             } catch (err) {
                 showToast(err.message, true);
+            } finally {
+                if (printBtn) {
+                    printBtn.disabled = false;
+                    printBtn.textContent = origText;
+                }
             }
         }
 

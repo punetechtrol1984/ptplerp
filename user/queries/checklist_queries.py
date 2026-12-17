@@ -86,42 +86,54 @@ def clean_payload(data):
     return cleaned
 
 
-def fetch_user_checklists(username):
+def fetch_user_checklists(username, is_admin=False):
     with get_connection() as conn:
         cur = conn.cursor()
-        cur.execute("""
-            SELECT id, customer, po_no, po_date, our_ref_no, total_po_value, prepared_by, created_at
-            FROM dbo.POChecklist
-            WHERE prepared_by = ?
-            ORDER BY id DESC
-        """, (username,))
-        return [row_to_dict(cur, r) for r in cur.fetchall()]
-
-
-def fetch_recent_user_checklists(username, from_date=None, to_date=None):
-    with get_connection() as conn:
-        cur = conn.cursor()
-        if from_date and to_date:
+        if is_admin:
             cur.execute("""
-                SELECT id, customer, po_no, po_date, our_ref_no, industry_type, total_po_value, created_at
+                SELECT id, customer, po_no, po_date, our_ref_no, total_po_value, prepared_by, created_at
                 FROM dbo.POChecklist
-                WHERE prepared_by = ? AND CAST(created_at AS DATE) BETWEEN ? AND ?
                 ORDER BY id DESC
-            """, (username, from_date, to_date))
+            """)
         else:
             cur.execute("""
-                SELECT id, customer, po_no, po_date, our_ref_no, industry_type, total_po_value, created_at
+                SELECT id, customer, po_no, po_date, our_ref_no, total_po_value, prepared_by, created_at
                 FROM dbo.POChecklist
-                WHERE prepared_by = ? AND created_at >= DATEADD(day, -5, GETDATE())
+                WHERE prepared_by = ?
                 ORDER BY id DESC
             """, (username,))
         return [row_to_dict(cur, r) for r in cur.fetchall()]
 
 
-def fetch_checklist_by_id(checklist_id, username):
+def fetch_recent_user_checklists(username, from_date=None, to_date=None, is_admin=False):
     with get_connection() as conn:
         cur = conn.cursor()
-        cur.execute("SELECT * FROM dbo.POChecklist WHERE id = ? AND prepared_by = ?", (checklist_id, username))
+        where_user = "" if is_admin else "prepared_by = ? AND "
+        params = [] if is_admin else [username]
+        if from_date and to_date:
+            cur.execute(f"""
+                SELECT id, customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
+                FROM dbo.POChecklist
+                WHERE {where_user}CAST(created_at AS DATE) BETWEEN ? AND ?
+                ORDER BY id DESC
+            """, params + [from_date, to_date])
+        else:
+            cur.execute(f"""
+                SELECT id, customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
+                FROM dbo.POChecklist
+                WHERE {where_user}created_at >= DATEADD(day, -5, GETDATE())
+                ORDER BY id DESC
+            """, params)
+        return [row_to_dict(cur, r) for r in cur.fetchall()]
+
+
+def fetch_checklist_by_id(checklist_id, username, is_admin=False):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        if is_admin:
+            cur.execute("SELECT * FROM dbo.POChecklist WHERE id = ?", (checklist_id,))
+        else:
+            cur.execute("SELECT * FROM dbo.POChecklist WHERE id = ? AND prepared_by = ?", (checklist_id, username))
         row = cur.fetchone()
         return row_to_dict(cur, row) if row else None
 

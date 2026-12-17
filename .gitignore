@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.tar
+*.xlsm
+*.xlsx
+~$*
+.env

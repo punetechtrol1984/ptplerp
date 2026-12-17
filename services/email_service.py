@@ -1,4 +1,5 @@
 import os
+import re
 import smtplib
 from email.mime.application import MIMEApplication
 from email.mime.multipart import MIMEMultipart
@@ -10,26 +11,13 @@ from user.queries.user_queries import get_user_smtp_and_fullname
 email_bp = Blueprint("email", __name__)
 
 
-@email_bp.route("/api/send-email", methods=["POST"])
-def api_send_email():
-    data = request.get_json(force=True) or {}
-    to_email = (data.get("to") or "").strip()
-    subject = (data.get("subject") or "CHECK LIST COVER NOTE").strip()
-    body_text = data.get("body") or ""
-    checklist = data.get("checklist") or {}
+def _parse_emails(raw):
+    if not raw:
+        return []
+    return [e.strip() for e in re.split(r"[\s,;]+", raw.strip()) if e.strip()]
 
-    if not to_email:
-        return jsonify({"error": "Receiver email is required"}), 400
 
-    username = session.get("user")
-    row = get_user_smtp_and_fullname(username)
-    if not row or not row[0] or not row[1]:
-        return jsonify({"error": "Please configure your SMTP Email ID and Password in User Info first."}), 400
-
-    sender_email, sender_pw, sender_fullname = row[0], row[1], row[2]
-    if sender_fullname:
-        checklist["prepared_by"] = sender_fullname
-
+def _send_via_smtp(sender_email, sender_pw, to_list, cc_list, subject, body_text, pdf_bytes):
     domain = sender_email.split("@")[-1].lower()
     smtp_host = os.environ.get("SMTP_HOST") or (
         "smtp.office365.com"
@@ -40,32 +28,70 @@ def api_send_email():
 
     msg = MIMEMultipart("mixed")
     msg["From"] = sender_email
-    msg["To"] = to_email
+    msg["To"] = ", ".join(to_list)
+    if cc_list:
+        msg["Cc"] = ", ".join(cc_list)
     msg["Subject"] = subject
 
     if body_text:
         msg.attach(MIMEText(body_text, "plain"))
 
-    pdf_bytes = render_checklist_pdf(checklist)
-    if pdf_bytes is None:
-        return jsonify({"error": "Failed to generate PDF"}), 500
-
     pdf_part = MIMEApplication(pdf_bytes, _subtype="pdf")
     pdf_part.add_header("Content-Disposition", "attachment", filename="checklist.pdf")
     msg.attach(pdf_part)
 
+    all_recipients = to_list + cc_list
     try:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+            server.ehlo()
+            server.starttls()
+            server.ehlo()
+            server.login(sender_email, sender_pw)
+            server.sendmail(sender_email, all_recipients, msg.as_string())
+    except smtplib.SMTPServerDisconnected:
+        with smtplib.SMTP_SSL(smtp_host, 465, timeout=15) as server:
+            server.login(sender_email, sender_pw)
+            server.sendmail(sender_email, all_recipients, msg.as_string())
+
+
+@email_bp.route("/api/send-email", methods=["POST"])
+def api_send_email():
+    data = request.get_json(force=True) or {}
+    to_list = _parse_emails(data.get("to") or "")
+    cc_list = _parse_emails(data.get("cc") or "")
+    subject = (data.get("subject") or "CHECK LIST COVER NOTE").strip()
+    body_text = data.get("body") or ""
+    checklist = data.get("checklist") or {}
+
+    if not to_list:
+        return jsonify({"error": "At least one receiver email is required"}), 400
+
+    username = session.get("user")
+    row = get_user_smtp_and_fullname(username)
+    sender_email = row[0] if row else None
+    sender_pw = row[1] if row else None
+    sender_fullname = row[2] if row else None
+
+    if sender_fullname:
+        checklist["prepared_by"] = sender_fullname
+
+    pdf_bytes = render_checklist_pdf(checklist)
+    if pdf_bytes is None:
+        return jsonify({"error": "Failed to generate PDF"}), 500
+
+    if sender_email and sender_pw:
         try:
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
-                server.ehlo()
-                server.starttls()
-                server.ehlo()
-                server.login(sender_email, sender_pw)
-                server.sendmail(sender_email, [to_email], msg.as_string())
-        except smtplib.SMTPServerDisconnected:
-            with smtplib.SMTP_SSL(smtp_host, 465, timeout=15) as server:
-                server.login(sender_email, sender_pw)
-                server.sendmail(sender_email, [to_email], msg.as_string())
-        return jsonify({"message": f"Email sent to {to_email}"})
+            _send_via_smtp(sender_email, sender_pw, to_list, cc_list, subject, body_text, pdf_bytes)
+            return jsonify({"message": f"Email sent to {', '.join(to_list)}"})
+        except Exception:
+            pass
+
+    fallback = get_user_smtp_and_fullname("kabir")
+    if not fallback or not fallback[0] or not fallback[1]:
+        return jsonify({"error": "Email failed and fallback account (kabir) is not configured."}), 500
+
+    try:
+        _send_via_smtp(fallback[0], fallback[1], to_list, cc_list, subject, body_text, pdf_bytes)
+        return jsonify({"message": f"Email sent via fallback ({fallback[0]}) to {', '.join(to_list)}"})
     except Exception as e:
         return jsonify({"error": f"SMTP Error: {str(e)}"}), 500

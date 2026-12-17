@@ -1,5 +1,6 @@
 import os
 from flask import Blueprint, Response, jsonify, request, send_from_directory, session
+from admin.queries.admin_queries import is_user_admin
 from services.pdf_service import render_checklist_pdf
 from user.queries.checklist_queries import (
     INDUSTRY_TYPES,
@@ -36,19 +37,22 @@ def get_industry_types():
 
 @checklist_bp.route("/api/checklists", methods=["GET"])
 def list_checklists():
-    return jsonify(fetch_user_checklists(session.get("user")))
+    user = session.get("user")
+    return jsonify(fetch_user_checklists(user, is_admin=is_user_admin(user)))
 
 
 @checklist_bp.route("/api/checklists/recent", methods=["GET"])
 def list_recent_checklists():
+    user = session.get("user")
     from_date = (request.args.get("from") or "").strip()
     to_date = (request.args.get("to") or "").strip()
-    return jsonify(fetch_recent_user_checklists(session.get("user"), from_date, to_date))
+    return jsonify(fetch_recent_user_checklists(user, from_date, to_date, is_admin=is_user_admin(user)))
 
 
 @checklist_bp.route("/api/checklists/<int:checklist_id>", methods=["GET"])
 def get_checklist(checklist_id):
-    row = fetch_checklist_by_id(checklist_id, session.get("user"))
+    user = session.get("user")
+    row = fetch_checklist_by_id(checklist_id, user, is_admin=is_user_admin(user))
     if not row:
         return jsonify({"error": "Checklist not found"}), 404
     return jsonify(row)
@@ -73,7 +77,7 @@ def preview_checklist_pdf():
 @checklist_bp.route("/api/checklists/<int:checklist_id>/pdf", methods=["GET"])
 def get_checklist_pdf(checklist_id):
     username = session.get("user")
-    data = fetch_checklist_by_id(checklist_id, username)
+    data = fetch_checklist_by_id(checklist_id, username, is_admin=is_user_admin(username))
     if not data:
         return jsonify({"error": "Checklist not found"}), 404
 
