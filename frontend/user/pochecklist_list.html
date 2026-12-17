@@ -267,6 +267,13 @@
         let allRows = [];
         let isAdmin = false;
 
+        function fmtDate(val) {
+            if (!val) return "";
+            const s = String(val).slice(0, 10);
+            const parts = s.split("-");
+            return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : s;
+        }
+
         function renderRows(rows) {
             const tbody = document.getElementById("listBody");
             tbody.innerHTML = "";
@@ -280,12 +287,12 @@
                     <td>${r.id}</td>
                     <td>${r.customer || ""}</td>
                     <td>${r.po_no || ""}</td>
-                    <td>${r.po_date || ""}</td>
+                    <td>${fmtDate(r.po_date)}</td>
                     <td>${r.our_ref_no || ""}</td>
                     <td>${r.industry_type || ""}</td>
                     <td>${r.total_po_value ?? ""}</td>
                     <td class="admin-only" style="display:${isAdmin ? "table-cell" : "none"};">${r.prepared_by || ""}</td>
-                    <td>${(r.created_at || "").slice(0, 10)}</td>
+                    <td>${fmtDate(r.created_at)}</td>
                     <td>
                         <div class="action-btns">
                             <button type="button" class="btn-view" onclick="viewChecklist(${r.id})">View</button>
