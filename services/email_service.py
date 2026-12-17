@@ -56,42 +56,42 @@ def _send_via_smtp(sender_email, sender_pw, to_list, cc_list, subject, body_text
 
 @email_bp.route("/api/send-email", methods=["POST"])
 def api_send_email():
-    data = request.get_json(force=True) or {}
-    to_list = _parse_emails(data.get("to") or "")
-    cc_list = _parse_emails(data.get("cc") or "")
-    subject = (data.get("subject") or "CHECK LIST COVER NOTE").strip()
-    body_text = data.get("body") or ""
-    checklist = data.get("checklist") or {}
-
-    if not to_list:
-        return jsonify({"error": "At least one receiver email is required"}), 400
-
-    username = session.get("user")
-    row = get_user_smtp_and_fullname(username)
-    sender_email = row[0] if row else None
-    sender_pw = row[1] if row else None
-    sender_fullname = row[2] if row else None
-
-    if sender_fullname:
-        checklist["prepared_by"] = sender_fullname
-
-    pdf_bytes = render_checklist_pdf(checklist)
-    if pdf_bytes is None:
-        return jsonify({"error": "Failed to generate PDF"}), 500
-
-    if sender_email and sender_pw:
-        try:
-            _send_via_smtp(sender_email, sender_pw, to_list, cc_list, subject, body_text, pdf_bytes)
-            return jsonify({"message": f"Email sent to {', '.join(to_list)}"})
-        except Exception:
-            pass
-
-    fallback = get_user_smtp_and_fullname("kabir")
-    if not fallback or not fallback[0] or not fallback[1]:
-        return jsonify({"error": "Email failed and fallback account (kabir) is not configured."}), 500
-
     try:
+        data = request.get_json(force=True) or {}
+        to_list = _parse_emails(data.get("to") or "")
+        cc_list = _parse_emails(data.get("cc") or "")
+        subject = (data.get("subject") or "CHECK LIST COVER NOTE").strip()
+        body_text = data.get("body") or ""
+        checklist = data.get("checklist") or {}
+
+        if not to_list:
+            return jsonify({"error": "At least one receiver email is required"}), 400
+
+        username = session.get("user")
+        row = get_user_smtp_and_fullname(username)
+        sender_email = row[0] if row else None
+        sender_pw = row[1] if row else None
+        sender_fullname = row[2] if row else None
+
+        if sender_fullname:
+            checklist["prepared_by"] = sender_fullname
+
+        pdf_bytes = render_checklist_pdf(checklist)
+        if pdf_bytes is None:
+            return jsonify({"error": "Failed to generate PDF"}), 500
+
+        if sender_email and sender_pw:
+            try:
+                _send_via_smtp(sender_email, sender_pw, to_list, cc_list, subject, body_text, pdf_bytes)
+                return jsonify({"message": f"Email sent to {', '.join(to_list)}"})
+            except Exception:
+                pass
+
+        fallback = get_user_smtp_and_fullname("kabir")
+        if not fallback or not fallback[0] or not fallback[1]:
+            return jsonify({"error": "Email failed and fallback account (kabir) is not configured."}), 500
+
         _send_via_smtp(fallback[0], fallback[1], to_list, cc_list, subject, body_text, pdf_bytes)
         return jsonify({"message": f"Email sent via fallback ({fallback[0]}) to {', '.join(to_list)}"})
     except Exception as e:
-        return jsonify({"error": f"SMTP Error: {str(e)}"}), 500
+        return jsonify({"error": f"Email Error: {str(e)}"}), 500
