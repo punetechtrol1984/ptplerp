@@ -196,24 +196,40 @@
         const smtpMsgBox = document.getElementById("smtpMsgBox");
         document.getElementById("smtpForm").addEventListener("submit", async (e) => {
             e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            if (btn && btn.disabled) return;
+            const origText = btn ? btn.textContent : "Save";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Saving...";
+            }
             smtpMsgBox.style.display = "none";
-            const email = document.getElementById("email").value;
-            const email_password = document.getElementById("emailPassword").value;
+            try {
+                const email = document.getElementById("email").value;
+                const email_password = document.getElementById("emailPassword").value;
 
-            const res = await fetch("/api/update-smtp", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, email_password }),
-            });
-            const data = await res.json();
-            smtpMsgBox.textContent = data.message || data.error;
-            smtpMsgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
-            smtpMsgBox.style.display = "block";
+                const res = await fetch("/api/update-smtp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, email_password }),
+                });
+                const data = await res.json();
+                smtpMsgBox.textContent = data.message || data.error;
+                smtpMsgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                smtpMsgBox.style.display = "block";
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            }
         });
 
         const msgBox = document.getElementById("msgBox");
         document.getElementById("pwForm").addEventListener("submit", async (e) => {
             e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            if (btn && btn.disabled) return;
             msgBox.style.display = "none";
 
             const current_password = document.getElementById("currentPassword").value;
@@ -227,22 +243,34 @@
                 return;
             }
 
-            const res = await fetch("/api/change-password", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ current_password, new_password }),
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                msgBox.textContent = data.error || "Update failed";
-                msgBox.className = "msg-box msg-err";
-                msgBox.style.display = "block";
-                return;
+            const origText = btn ? btn.textContent : "Update Password";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Updating...";
             }
+            try {
+                const res = await fetch("/api/change-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ current_password, new_password }),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    msgBox.textContent = data.error || "Update failed";
+                    msgBox.className = "msg-box msg-err";
+                    msgBox.style.display = "block";
+                    return;
+                }
 
-            msgBox.textContent = data.message;
-            msgBox.className = "msg-box msg-ok";
-            msgBox.style.display = "block";
+                msgBox.textContent = data.message;
+                msgBox.className = "msg-box msg-ok";
+                msgBox.style.display = "block";
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            }
             document.getElementById("currentPassword").value = "";
             document.getElementById("newPassword").value = "";
             document.getElementById("confirmPassword").value = "";

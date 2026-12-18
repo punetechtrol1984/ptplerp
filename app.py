@@ -17,7 +17,7 @@ def require_login():
     # --- DEV TEST BYPASS (uncomment next 2 lines to bypass login) ---
     # session.setdefault("user", "admin")
     # return None
-    open_paths = {"/login", "/api/login", "/api/captcha", "/logout"}
+    open_paths = {"/login", "/api/login", "/api/captcha", "/logout", "/api/db-status"}
     if request.path in open_paths or request.path.endswith((".css", ".js", ".png", ".jpg", ".svg", ".ico")):
         return None
     if "user" not in session:
@@ -31,6 +31,19 @@ def require_login():
         param = "change_password=1" if session.get("must_change_password") else "setup_smtp=1"
         return redirect(f"/profile?{param}")
     return None
+
+
+@app.route("/api/db-status", methods=["GET"])
+def db_status():
+    try:
+        from dbconnect import get_connection
+        with get_connection() as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT 1")
+            cur.fetchone()
+        return jsonify({"ok": True}), 200
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 503
 
 
 app.register_blueprint(auth_bp)

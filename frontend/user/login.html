@@ -157,6 +157,37 @@
 
         document.getElementById("btnRefreshCaptcha").addEventListener("click", refreshCaptcha);
 
+        const loginBtn = document.querySelector('#loginForm button[type="submit"]');
+        if (loginBtn) {
+            loginBtn.disabled = true;
+            loginBtn.textContent = "Connecting...";
+        }
+        fetch("/api/db-status")
+            .then(r => r.json().then(d => ({ ok: r.ok && d.ok, d })))
+            .then(({ ok }) => {
+                if (ok) {
+                    if (loginBtn) {
+                        loginBtn.disabled = false;
+                        loginBtn.textContent = "Login";
+                    }
+                } else {
+                    if (loginBtn) {
+                        loginBtn.disabled = true;
+                        loginBtn.textContent = "Connection Failed";
+                    }
+                    errorMsg.textContent = "Connection failed. Please contact administrator.";
+                    errorMsg.style.display = "block";
+                }
+            })
+            .catch(() => {
+                if (loginBtn) {
+                    loginBtn.disabled = true;
+                    loginBtn.textContent = "Connection Failed";
+                }
+                errorMsg.textContent = "Connection failed. Please contact administrator.";
+                errorMsg.style.display = "block";
+            });
+
         document.getElementById("loginForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const submitBtn = e.target.querySelector('button[type="submit"]');
