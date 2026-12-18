@@ -250,7 +250,7 @@
                     <td>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                             <button type="button" class="btn-primary-red" style="padding:4px 10px; font-size:12px; cursor:pointer;" onclick="editUser(${u.id})">Edit</button>
-                            <button type="button" class="btn-primary-red" style="padding:4px 10px; font-size:12px; background:#573636; cursor:pointer;" onclick="deleteUser(${u.id}, '${u.username}')">Delete</button>
+                            <button type="button" class="btn-primary-red" style="padding:4px 10px; font-size:12px; background:#573636; cursor:pointer;" onclick="deleteUser(${u.id}, '${u.username}', this)">Delete</button>
                         </div>
                     </td>
                 `;
@@ -288,16 +288,29 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
-        window.deleteUser = async function (id, username) {
+        window.deleteUser = async function (id, username, btn) {
+            if (btn && btn.disabled) return;
             if (!confirm(`Are you sure you want to delete user "${username}"?`)) return;
-            const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
-            const data = await res.json();
-            msgBox.textContent = data.message || data.error;
-            msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
-            msgBox.style.display = "block";
-            if (res.ok) {
-                if (editingUserId === id) exitEditMode();
-                loadUsers();
+            const origText = btn ? btn.textContent : "Delete";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Deleting...";
+            }
+            try {
+                const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
+                const data = await res.json();
+                msgBox.textContent = data.message || data.error;
+                msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                msgBox.style.display = "block";
+                if (res.ok) {
+                    if (editingUserId === id) exitEditMode();
+                    loadUsers();
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
             }
         };
 
@@ -305,44 +318,64 @@
 
         document.getElementById("btnResetPw").addEventListener("click", async () => {
             if (!editingUserId) return;
-            const password = document.getElementById("resetPwInput").value;
-            const res = await fetch(`/api/users/${editingUserId}/reset-password`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ password }),
-            });
-            const data = await res.json();
-            msgBox.textContent = data.message || data.error;
-            msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
-            msgBox.style.display = "block";
+            const btn = document.getElementById("btnResetPw");
+            if (btn.disabled) return;
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Resetting...";
+            try {
+                const password = document.getElementById("resetPwInput").value;
+                const res = await fetch(`/api/users/${editingUserId}/reset-password`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ password }),
+                });
+                const data = await res.json();
+                msgBox.textContent = data.message || data.error;
+                msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                msgBox.style.display = "block";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
         });
 
         const msgBox = document.getElementById("msgBox");
         document.getElementById("createUserForm").addEventListener("submit", async (e) => {
             e.preventDefault();
+            const submitBtn = document.getElementById("btnSubmitUser");
+            if (submitBtn.disabled) return;
+            const origText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = editingUserId ? "Updating..." : "Creating...";
             msgBox.style.display = "none";
-            const payload = {
-                username: document.getElementById("newUsername").value.trim(),
-                fullname: document.getElementById("newFullname").value.trim(),
-                email: document.getElementById("newEmail").value.trim(),
-                tk_no: document.getElementById("ticketNumber").value.trim(),
-                password: document.getElementById("newPassword").value,
-                administrator: document.getElementById("newAdmin").checked,
-            };
-            const url = editingUserId ? `/api/users/${editingUserId}` : "/api/users";
-            const method = editingUserId ? "PUT" : "POST";
-            const res = await fetch(url, {
-                method,
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
-            const data = await res.json();
-            msgBox.textContent = data.message || data.error;
-            msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
-            msgBox.style.display = "block";
-            if (res.ok) {
-                exitEditMode();
-                loadUsers();
+            try {
+                const payload = {
+                    username: document.getElementById("newUsername").value.trim(),
+                    fullname: document.getElementById("newFullname").value.trim(),
+                    email: document.getElementById("newEmail").value.trim(),
+                    tk_no: document.getElementById("ticketNumber").value.trim(),
+                    password: document.getElementById("newPassword").value,
+                    administrator: document.getElementById("newAdmin").checked,
+                };
+                const url = editingUserId ? `/api/users/${editingUserId}` : "/api/users";
+                const method = editingUserId ? "PUT" : "POST";
+                const res = await fetch(url, {
+                    method,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                msgBox.textContent = data.message || data.error;
+                msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                msgBox.style.display = "block";
+                if (res.ok) {
+                    exitEditMode();
+                    loadUsers();
+                }
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = editingUserId ? "Update User" : "Create User";
             }
         });
 

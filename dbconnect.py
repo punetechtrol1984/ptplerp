@@ -1,5 +1,7 @@
 import pyodbc
 
+pyodbc.pooling = True
+
 DB_CONFIG = {
     "driver": "ODBC Driver 18 for SQL Server",
     "server": "tcp:ptplsqlsrv.database.windows.net,1433",
