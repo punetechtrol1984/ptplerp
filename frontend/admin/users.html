@@ -66,6 +66,15 @@
             background: #fee2e2;
             color: #991b1b;
         }
+        #ticketNumber::-webkit-inner-spin-button,
+        #ticketNumber::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        #ticketNumber {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
     </style>
 </head>
 
@@ -108,8 +117,8 @@
             <a href="/checklist_Entry" class="nav-tab sub-tab-2">PO Checklist Entry</a>
             <a href="/checklist_List" class="nav-tab sub-tab-2">PO Checklist List</a>
             <div class="nav-section-label" style="margin-top:auto; border-top:1px solid #fee2e2;">System</div>
-            <div class="nav-section-label nav-dept">Admin</div>
-            <a href="/admin" class="nav-tab sub-tab-2 active">Users</a>
+            <div class="nav-section-label nav-dept">Administrator</div>
+            <a href="/user" class="nav-tab sub-tab-2 active">Users</a>
         </div>
     </nav>
 
@@ -172,6 +181,7 @@
                                 <th>Username</th>
                                 <th>Full Name</th>
                                 <th>Email</th>
+                                <th>Ticket No</th>
                                 <th>Admin</th>
                                 <th>Actions</th>
                             </tr>
@@ -235,6 +245,7 @@
                     <td>${u.username}</td>
                     <td>${u.fullname || "-"}</td>
                     <td>${u.email || "-"}</td>
+                    <td>${u.tk_no ?? "-"}</td>
                     <td>${u.administrator ? "Yes" : "No"}</td>
                     <td>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -266,6 +277,7 @@
             document.getElementById("newUsername").value = u.username || "";
             document.getElementById("newFullname").value = u.fullname || "";
             document.getElementById("newEmail").value = u.email || "";
+            document.getElementById("ticketNumber").value = u.tk_no ?? "";
             document.getElementById("newAdmin").checked = Boolean(u.administrator);
             document.getElementById("passwordGroup").style.display = "none";
             document.getElementById("newPassword").required = false;
@@ -313,6 +325,7 @@
                 username: document.getElementById("newUsername").value.trim(),
                 fullname: document.getElementById("newFullname").value.trim(),
                 email: document.getElementById("newEmail").value.trim(),
+                tk_no: document.getElementById("ticketNumber").value.trim(),
                 password: document.getElementById("newPassword").value,
                 administrator: document.getElementById("newAdmin").checked,
             };

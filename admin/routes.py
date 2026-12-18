@@ -16,6 +16,7 @@ ph = PasswordHasher()
 FRONTEND_ADMIN_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "admin")
 
 
+@admin_bp.route("/user")
 @admin_bp.route("/admin")
 @admin_bp.route("/admin/users")
 def admin_page():
@@ -41,11 +42,16 @@ def api_create_user():
     email = (data.get("email") or "").strip() or None
     password = data.get("password") or ""
     administrator = 1 if data.get("administrator") else 0
+    raw_tk = str(data.get("tk_no") if data.get("tk_no") is not None else "").strip()
+    try:
+        tk_no = int(raw_tk) if raw_tk else None
+    except ValueError:
+        return jsonify({"error": "Ticket Number must be a valid number"}), 400
 
     if not username or not password:
         return jsonify({"error": "Username and password are required"}), 400
 
-    ok, msg = create_user(username, fullname, email, ph.hash(password), administrator)
+    ok, msg = create_user(username, fullname, email, ph.hash(password), administrator, tk_no)
     return jsonify({"message" if ok else "error": msg}), 201 if ok else 400
 
 
@@ -58,11 +64,16 @@ def api_update_user(user_id):
     fullname = (data.get("fullname") or "").strip() or None
     email = (data.get("email") or "").strip() or None
     administrator = 1 if data.get("administrator") else 0
+    raw_tk = str(data.get("tk_no") if data.get("tk_no") is not None else "").strip()
+    try:
+        tk_no = int(raw_tk) if raw_tk else None
+    except ValueError:
+        return jsonify({"error": "Ticket Number must be a valid number"}), 400
 
     if not username:
         return jsonify({"error": "Username is required"}), 400
 
-    ok, code, msg = update_user(user_id, username, fullname, email, administrator)
+    ok, code, msg = update_user(user_id, username, fullname, email, administrator, tk_no)
     return jsonify({"message" if ok else "error": msg}), code
 
 

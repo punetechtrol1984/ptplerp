@@ -16,30 +16,36 @@
             margin-bottom: 14px;
             outline: none;
         }
+
         .search-bar:focus {
             border-color: #b91c1c;
             background: #fef2f2;
         }
+
         .list-table {
             width: 100%;
             border-collapse: collapse;
             font-size: 13px;
         }
+
         .list-table th,
         .list-table td {
             border: 1px solid #fca5a5;
             padding: 8px 10px;
             text-align: left;
         }
+
         .list-table th {
             background: #fee2e2;
             color: #991b1b;
         }
+
         .action-btns {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
         }
+
         .btn-view {
             background: rgba(185, 28, 28, 0.85);
             backdrop-filter: blur(8px);
@@ -54,16 +60,20 @@
             box-shadow: 0 3px 10px rgba(185, 28, 28, 0.2);
             white-space: nowrap;
         }
+
         .btn-view:hover {
             background: rgba(153, 27, 27, 0.95);
         }
+
         .btn-email {
             background: rgba(87, 54, 54, 0.85);
             box-shadow: 0 3px 10px rgba(87, 54, 54, 0.2);
         }
+
         .btn-email:hover {
             background: rgba(68, 40, 40, 0.95);
         }
+
         .view-modal {
             position: fixed;
             inset: 0;
@@ -74,6 +84,7 @@
             z-index: 300;
             padding: 16px;
         }
+
         .view-modal-content {
             background: #fff;
             width: 100%;
@@ -85,6 +96,7 @@
             flex-direction: column;
             overflow: hidden;
         }
+
         .view-modal-header {
             background: #b91c1c;
             color: #fff;
@@ -93,21 +105,25 @@
             justify-content: space-between;
             align-items: center;
         }
+
         .view-modal-body {
             padding: 16px;
             overflow-y: auto;
         }
+
         .detail-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
             gap: 10px;
         }
+
         .detail-item {
             background: #fef2f2;
             border: 1px solid #fecaca;
             border-radius: 6px;
             padding: 8px 10px;
         }
+
         .detail-label {
             font-size: 11px;
             font-weight: 700;
@@ -115,6 +131,7 @@
             text-transform: uppercase;
             margin-bottom: 3px;
         }
+
         .detail-val {
             font-size: 13px;
             color: #261414;
@@ -141,9 +158,13 @@
         </div>
         <div class="topbar-right" style="position: relative;">
             <button type="button" class="user-badge" id="userBadge" style="cursor:pointer;">—</button>
-            <div id="userMenu" style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #fca5a5; border-radius:8px; min-width:140px; box-shadow:0 6px 18px rgba(127,29,29,0.15); z-index:300; overflow:hidden;">
-                <a href="/profile" style="display:block; padding:10px 14px; color:#261414; text-decoration:none; font-size:13.5px; font-weight:600; border-bottom:1px solid #fee2e2;">Profile</a>
-                <a href="/logout" style="display:block; padding:10px 14px; color:#b91c1c; text-decoration:none; font-size:13.5px; font-weight:600;">Log Out</a>
+            <div id="userMenu"
+                style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #fca5a5; border-radius:8px; min-width:140px; box-shadow:0 6px 18px rgba(127,29,29,0.15); z-index:300; overflow:hidden;">
+                <a href="/profile"
+                    style="display:block; padding:10px 14px; color:#261414; text-decoration:none; font-size:13.5px; font-weight:600; border-bottom:1px solid #fee2e2;">Profile</a>
+                <a href="/logout"
+                    style="display:block; padding:10px 14px; color:#b91c1c; text-decoration:none; font-size:13.5px; font-weight:600;">Log
+                    Out</a>
             </div>
         </div>
     </header>
@@ -161,9 +182,10 @@
             <div class="nav-section-label nav-dept">Sales</div>
             <a href="/checklist_Entry" class="nav-tab sub-tab-2">PO Checklist Entry</a>
             <a href="/checklist_List" class="nav-tab sub-tab-2 active">PO Checklist List</a>
-            <div class="nav-section-label admin-only" style="display:none; border-top:1px solid #fee2e2; margin-top:8px;">System</div>
-            <div class="nav-section-label nav-dept admin-only" style="display:none;">Admin</div>
-            <a href="/admin" class="nav-tab sub-tab-2 admin-only" style="display:none;">Users</a>
+            <div class="nav-section-label admin-only"
+                style="display:none; border-top:1px solid #fee2e2; margin-top:8px;">System</div>
+            <div class="nav-section-label nav-dept admin-only" style="display:none;">Administrator</div>
+            <a href="/user" class="nav-tab sub-tab-2 admin-only" style="display:none;">Users</a>
         </div>
     </nav>
 
@@ -173,14 +195,17 @@
                 <h3>My PO Checklist</h3>
                 <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px;">
                     <label style="font-size:13px; font-weight:600; color:#7f1d1d;">From:
-                        <input type="date" id="fromDate" style="padding:7px 10px; border:1px solid #fca5a5; border-radius:6px; font-size:13px;" />
+                        <input type="text" id="fromDate" placeholder="dd-mm-yyyy" maxlength="10"
+                            style="padding:7px 10px; border:1px solid #fca5a5; border-radius:6px; font-size:13px; width:115px;" />
                     </label>
                     <label style="font-size:13px; font-weight:600; color:#7f1d1d;">To:
-                        <input type="date" id="toDate" style="padding:7px 10px; border:1px solid #fca5a5; border-radius:6px; font-size:13px;" />
+                        <input type="text" id="toDate" placeholder="dd-mm-yyyy" maxlength="10"
+                            style="padding:7px 10px; border:1px solid #fca5a5; border-radius:6px; font-size:13px; width:115px;" />
                     </label>
                     <button type="button" id="btnFilterDates" class="btn-view" style="padding:8px 14px;">Filter</button>
                 </div>
-                <input type="text" id="searchInput" class="search-bar" placeholder="Search by Customer, PO No, Ref No, or Industry Type..." />
+                <input type="text" id="searchInput" class="search-bar"
+                    placeholder="Search by Customer, PO No, Ref No, or Industry Type..." />
                 <div style="overflow-x:auto;">
                     <table class="list-table">
                         <thead>
@@ -208,28 +233,39 @@
         <div class="view-modal-content" style="max-width: 680px; width: 92%;">
             <div class="view-modal-header">
                 <h3 style="margin:0; font-size:16px;">Send Checklist via Email</h3>
-                <button type="button" id="btnCloseEmail" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
+                <button type="button" id="btnCloseEmail"
+                    style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
             </div>
             <div class="view-modal-body" style="padding: 20px;">
                 <form id="emailForm" autocomplete="off">
-                    <div id="emailModalStatus" style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:4px; font-size:13px; font-weight:600;"></div>
-                    <div style="margin-bottom: 12px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Receiver Email ID(s)</label>
-                        <input type="text" id="emailTo" autocomplete="off" required placeholder="Separate multiple emails with comma or space" style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
+                    <div id="emailModalStatus"
+                        style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:4px; font-size:13px; font-weight:600;">
                     </div>
                     <div style="margin-bottom: 12px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">CC Email ID(s) (optional)</label>
-                        <input type="text" id="emailCc" autocomplete="off" placeholder="Optional CC emails separated by comma or space" style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
+                        <label style="display:block; font-weight:600; margin-bottom:4px;">Receiver Email ID(s)</label>
+                        <input type="text" id="emailTo" autocomplete="off" required
+                            placeholder="Separate multiple emails with comma or space"
+                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="display:block; font-weight:600; margin-bottom:4px;">CC Email ID(s)
+                            (optional)</label>
+                        <input type="text" id="emailCc" autocomplete="off"
+                            placeholder="Optional CC emails separated by comma or space"
+                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
                     </div>
                     <div style="margin-bottom: 12px;">
                         <label style="display:block; font-weight:600; margin-bottom:4px;">Subject</label>
-                        <input type="text" id="emailSubject" autocomplete="off" value="CHECK LIST COVER NOTE" required style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
+                        <input type="text" id="emailSubject" autocomplete="off" value="CHECK LIST COVER NOTE" required
+                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
                     </div>
                     <div style="margin-bottom: 14px;">
                         <label style="display:block; font-weight:600; margin-bottom:4px;">Body</label>
-                        <textarea id="emailBody" rows="6" placeholder="Optional message..." style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;"></textarea>
+                        <textarea id="emailBody" rows="6" placeholder="Optional message..."
+                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;"></textarea>
                     </div>
-                    <button type="submit" id="btnSendEmail" class="btn-view" style="width:100%; padding:10px; font-size:15px;">Send Email</button>
+                    <button type="submit" id="btnSendEmail" class="btn-view"
+                        style="width:100%; padding:10px; font-size:15px;">Send Email</button>
                 </form>
             </div>
         </div>
@@ -239,7 +275,8 @@
         <div class="view-modal-content">
             <div class="view-modal-header">
                 <h3 id="modalTitle" style="margin:0; font-size:16px;">Checklist Details (Read Only)</h3>
-                <button type="button" id="btnCloseView" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
+                <button type="button" id="btnCloseView"
+                    style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
             </div>
             <div class="view-modal-body">
                 <div id="detailGrid" class="detail-grid"></div>
@@ -335,7 +372,7 @@
                 if (!res.ok) return alert("Failed to load checklist");
                 selectedChecklist = await res.json();
                 document.getElementById("emailSubject").value = `Checklist : ${selectedChecklist.customer || ""}-${selectedChecklist.po_no || ""}`;
-                document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${selectedChecklist.customer || ""}\nPO No. : ${selectedChecklist.po_no || ""}\nThanks and Regards,\nPune Techtrol Private Limited,\n${currentFullname || userBadge.textContent}.`;
+                document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${selectedChecklist.customer || ""}\nPO No. : ${selectedChecklist.po_no || ""}\nThanks and Regards,\n${currentFullname || userBadge.textContent}.`;
                 emailModal.style.display = "flex";
             } finally {
                 if (btn) {
@@ -421,16 +458,26 @@
         const today = new Date();
         const fiveDaysAgo = new Date();
         fiveDaysAgo.setDate(today.getDate() - 5);
-        const fmt = d => d.toISOString().split("T")[0];
-        document.getElementById("fromDate").value = fmt(fiveDaysAgo);
-        document.getElementById("toDate").value = fmt(today);
+        const fmtDDMMYYYY = d => {
+            const dd = String(d.getDate()).padStart(2, "0");
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const yyyy = d.getFullYear();
+            return `${dd}-${mm}-${yyyy}`;
+        };
+        const isDDMMYYYY = val => /^\d{2}-\d{2}-\d{4}$/.test((val || "").trim());
+        document.getElementById("fromDate").value = fmtDDMMYYYY(fiveDaysAgo);
+        document.getElementById("toDate").value = fmtDDMMYYYY(today);
 
         function loadChecklistsByDate() {
             const btn = document.getElementById("btnFilterDates");
+            const from = document.getElementById("fromDate").value.trim();
+            const to = document.getElementById("toDate").value.trim();
+            if ((from || to) && (!isDDMMYYYY(from) || !isDDMMYYYY(to))) {
+                alert("Please enter both From and To dates in dd-mm-yyyy format.");
+                return;
+            }
             btn.disabled = true;
             btn.textContent = "Loading...";
-            const from = document.getElementById("fromDate").value;
-            const to = document.getElementById("toDate").value;
             const qs = from && to ? `?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}` : "";
             fetch(`/api/checklists/recent${qs}`)
                 .then(r => r.json())

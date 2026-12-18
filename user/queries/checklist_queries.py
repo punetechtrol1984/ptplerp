@@ -114,7 +114,7 @@ def fetch_recent_user_checklists(username, from_date=None, to_date=None, is_admi
             cur.execute(f"""
                 SELECT id, customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
                 FROM dbo.POChecklist
-                WHERE {where_user}CAST(created_at AS DATE) BETWEEN ? AND ?
+                WHERE {where_user}CAST(created_at AS DATE) BETWEEN CONVERT(DATE, ?, 105) AND CONVERT(DATE, ?, 105)
                 ORDER BY id DESC
             """, params + [from_date, to_date])
         else:

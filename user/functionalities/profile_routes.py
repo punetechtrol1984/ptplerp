@@ -62,6 +62,8 @@ def api_update_smtp():
     email = (data.get("email") or "").strip() or None
     email_password = data.get("email_password") or ""
     update_user_smtp(session.get("user"), email, email_password)
+    if email and email_password:
+        session["must_set_smtp"] = False
     return jsonify({"message": "SMTP email settings saved"})
 
 
@@ -83,4 +85,5 @@ def api_change_password():
         return jsonify({"error": "Current password is incorrect"}), 400
 
     update_user_password(username, ph.hash(new_pw))
+    session["must_change_password"] = False
     return jsonify({"message": "Password updated successfully"})

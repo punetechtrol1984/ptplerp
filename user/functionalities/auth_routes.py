@@ -60,4 +60,13 @@ def api_login():
     session["user"] = row[0]
     session["fullname"] = row[2] or row[0]
     session["administrator"] = bool(row[3])
-    return jsonify({"message": "Login successful", "user": row[0]})
+    session["must_change_password"] = (password == "123456")
+    from user.queries.user_queries import get_user_smtp_and_fullname
+    smtp_row = get_user_smtp_and_fullname(row[0])
+    session["must_set_smtp"] = not (smtp_row and smtp_row[0] and smtp_row[1])
+    return jsonify({
+        "message": "Login successful",
+        "user": row[0],
+        "default_password": session["must_change_password"],
+        "must_set_smtp": session["must_set_smtp"],
+    })

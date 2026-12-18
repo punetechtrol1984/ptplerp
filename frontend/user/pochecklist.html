@@ -40,8 +40,8 @@
         <a href="/checklist_Entry" class="nav-link nav-sub-2 active">PO Checklist Entry</a>
         <a href="/checklist_List" class="nav-link nav-sub-2">PO Checklist List</a>
         <div class="nav-section admin-only" style="display:none; border-top:1px solid #fee2e2; margin-top:8px;">System</div>
-        <div class="nav-section nav-dept admin-only" style="display:none;">Admin</div>
-        <a href="/admin" class="nav-link nav-sub-2 admin-only" style="display:none;">Users</a>
+        <div class="nav-section nav-dept admin-only" style="display:none;">Administrator</div>
+        <a href="/user" class="nav-link nav-sub-2 admin-only" style="display:none;">Users</a>
     </nav>
 
     <div id="toast" class="toast no-print"></div>
@@ -841,7 +841,7 @@
                 return;
             }
             document.getElementById("emailSubject").value = `Checklist : ${customer}-${poNo}`;
-            document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${customer}\nPO No. : ${poNo}\nThanks and Regards,\nPune Techtrol Private Limited,\n${currentUsername}.`;
+            document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${customer}\nPO No. : ${poNo}\nThanks and Regards,\n${currentUsername}.`;
             emailModal.style.display = "flex";
         });
 
@@ -849,7 +849,7 @@
             const customer = document.getElementById("customerInput").value.trim();
             const poNo = document.getElementById("poNoInput").value.trim();
             document.getElementById("emailSubject").value = `Checklist : ${customer}-${poNo}`;
-            document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${customer}\nPO No. : ${poNo}\nThanks and Regards,\nPune Techtrol Private Limited,\n${currentUsername}.`;
+            document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${customer}\nPO No. : ${poNo}\nThanks and Regards,\n${currentUsername}.`;
             emailModal.style.display = "flex";
         });
 

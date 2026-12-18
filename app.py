@@ -24,6 +24,12 @@ def require_login():
         if request.path.startswith("/api/"):
             return jsonify({"error": "Unauthorized"}), 401
         return redirect(url_for("auth.login_page"))
+    allowed_setup_paths = {"/profile", "/api/me", "/api/update-smtp", "/api/change-password", "/logout"}
+    if (session.get("must_change_password") or session.get("must_set_smtp")) and request.path not in allowed_setup_paths:
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "Please complete your password and email setup in Profile first."}), 403
+        param = "change_password=1" if session.get("must_change_password") else "setup_smtp=1"
+        return redirect(f"/profile?{param}")
     return None
 
 

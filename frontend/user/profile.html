@@ -90,8 +90,8 @@
             <a href="/checklist_Entry" class="nav-tab sub-tab-2">PO Checklist Entry</a>
             <a href="/checklist_List" class="nav-tab sub-tab-2">PO Checklist List</a>
             <div class="nav-section-label admin-only" style="display:none; border-top:1px solid #fee2e2; margin-top:8px;">System</div>
-            <div class="nav-section-label nav-dept admin-only" style="display:none;">Admin</div>
-            <a href="/admin" class="nav-tab sub-tab-2 admin-only" style="display:none;">Users</a>
+            <div class="nav-section-label nav-dept admin-only" style="display:none;">Administrator</div>
+            <a href="/user" class="nav-tab sub-tab-2 admin-only" style="display:none;">Users</a>
         </div>
     </nav>
 
@@ -247,6 +247,43 @@
             document.getElementById("newPassword").value = "";
             document.getElementById("confirmPassword").value = "";
         });
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("change_password") === "1") {
+            const msgBox = document.getElementById("msgBox");
+            if (msgBox) {
+                msgBox.textContent = "You are using the default password (123456). Please change your password now.";
+                msgBox.className = "msg-box error";
+                msgBox.style.display = "block";
+                msgBox.style.background = "#fee2e2";
+                msgBox.style.color = "#991b1b";
+                msgBox.style.border = "1px solid #ef4444";
+                msgBox.style.padding = "10px 14px";
+                msgBox.style.borderRadius = "6px";
+                msgBox.style.fontWeight = "600";
+                msgBox.style.marginBottom = "12px";
+            }
+            const curPw = document.getElementById("currentPassword");
+            if (curPw) {
+                curPw.scrollIntoView({ behavior: "smooth", block: "center" });
+                curPw.focus();
+            }
+        } else if (urlParams.get("setup_smtp") === "1") {
+            const smtpMsgBox = document.getElementById("smtpMsgBox");
+            if (smtpMsgBox) {
+                smtpMsgBox.textContent = "Please configure your SMTP Email ID and Password before accessing other pages.";
+                smtpMsgBox.className = "msg-box error";
+                smtpMsgBox.style.display = "block";
+                smtpMsgBox.style.background = "#fee2e2";
+                smtpMsgBox.style.color = "#991b1b";
+                smtpMsgBox.style.border = "1px solid #ef4444";
+                smtpMsgBox.style.padding = "10px 14px";
+                smtpMsgBox.style.borderRadius = "6px";
+                smtpMsgBox.style.fontWeight = "600";
+                smtpMsgBox.style.marginBottom = "12px";
+            }
+            const smtpEmail = document.getElementById("smtpEmail");
+            if (smtpEmail) smtpEmail.focus();
+        }
     </script>
 </body>
 
