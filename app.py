@@ -17,6 +17,7 @@ def require_login():
     # --- DEV TEST BYPASS (uncomment next 2 lines to bypass login) ---
     # session.setdefault("user", "admin")
     # return None
+    #----------------------------------------------------------
     open_paths = {"/login", "/api/login", "/api/captcha", "/logout", "/api/db-status"}
     if request.path in open_paths or request.path.endswith((".css", ".js", ".png", ".jpg", ".svg", ".ico")):
         return None

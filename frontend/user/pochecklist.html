@@ -6,6 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CHECK LIST COVER NOTE</title>
     <link rel="stylesheet" href="style.css" />
+    <style>
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+    </style>
 </head>
 
 <body>
@@ -510,6 +521,7 @@
                 <button type="button" id="btnSave" class="btn btn-primary">Submit</button>
                 <button type="button" id="btnViewEmail" class="btn btn-primary" style="display:none;">Email</button>
                 <button type="button" onclick="printChecklist()" class="btn btn-secondary">Print</button>
+                <button type="button" id="btnDownloadPdf" onclick="downloadChecklistPdf(this)" class="btn btn-secondary">Download PDF</button>
             </div>
         </form>
     </main>
@@ -768,6 +780,58 @@
                 }
             });
 
+        async function downloadChecklistPdf(btn) {
+            if (btn && btn.disabled) return;
+            const customerVal = document.getElementById("customerInput").value.trim();
+            const poNoVal = document.getElementById("poNoInput").value.trim();
+            if (!customerVal) {
+                showToast("Customer Name is required", true);
+                document.getElementById("customerInput").focus();
+                return;
+            }
+            if (!poNoVal) {
+                showToast("PO Number is required", true);
+                document.getElementById("poNoInput").focus();
+                return;
+            }
+            const origText = btn ? btn.textContent : "Download PDF";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Downloading...";
+            }
+            try {
+                let res;
+                if (currentId) {
+                    res = await fetch(`/api/checklists/${currentId}/pdf`);
+                } else {
+                    res = await fetch("/api/checklists/preview-pdf", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(getFormData()),
+                    });
+                }
+                if (!res.ok) throw new Error("Failed to generate PDF");
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const poNo = (document.getElementById("poNoInput").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+                const customer = (document.getElementById("customerInput").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `poChecklist_${poNo || "NA"}_${customer || "NA"}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                showToast(err.message, true);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            }
+        }
+
         async function printChecklist() {
             if (currentId) {
                 window.open(`/api/checklists/${currentId}/pdf`, "_blank");
@@ -1004,6 +1068,58 @@
             showToast(`Loaded checklist #${id} (View Only)`);
         };
 
+        async function downloadChecklistPdf(btn) {
+            if (btn && btn.disabled) return;
+            const customerVal = document.getElementById("customerInput").value.trim();
+            const poNoVal = document.getElementById("poNoInput").value.trim();
+            if (!customerVal) {
+                showToast("Customer Name is required", true);
+                document.getElementById("customerInput").focus();
+                return;
+            }
+            if (!poNoVal) {
+                showToast("PO Number is required", true);
+                document.getElementById("poNoInput").focus();
+                return;
+            }
+            const origText = btn ? btn.textContent : "Download PDF";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Downloading...";
+            }
+            try {
+                let res;
+                if (currentId) {
+                    res = await fetch(`/api/checklists/${currentId}/pdf`);
+                } else {
+                    res = await fetch("/api/checklists/preview-pdf", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(getFormData()),
+                    });
+                }
+                if (!res.ok) throw new Error("Failed to generate PDF");
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const poNo = (document.getElementById("poNoInput").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+                const customer = (document.getElementById("customerInput").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `poChecklist_${poNo || "NA"}_${customer || "NA"}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                showToast(err.message, true);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            }
+        }
+
         async function printChecklist() {
             if (currentId) {
                 window.open(`/api/checklists/${currentId}/pdf`, "_blank");
@@ -1047,6 +1163,13 @@
         document.getElementById("btnMenu").addEventListener("click", openNav);
         document.getElementById("btnCloseNav").addEventListener("click", closeNav);
         navBackdrop.addEventListener("click", closeNav);
+
+        document.querySelectorAll('input[type="number"]').forEach(inp => {
+            inp.addEventListener("wheel", e => e.preventDefault(), { passive: false });
+            inp.addEventListener("keydown", e => {
+                if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault();
+            });
+        });
 
         loadIndustryTypes().then(() => {
             setTodayDate();

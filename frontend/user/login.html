@@ -16,6 +16,7 @@
             position: relative;
             z-index: 1;
         }
+
         .login-card {
             width: 100%;
             max-width: 400px;
@@ -25,6 +26,7 @@
             padding: 32px 28px;
             box-shadow: 0 8px 24px rgba(185, 28, 28, 0.1);
         }
+
         .login-title {
             font-size: 24px;
             font-weight: 700;
@@ -32,15 +34,18 @@
             margin-bottom: 6px;
             text-align: center;
         }
+
         .login-sub {
             font-size: 13px;
             color: #573636;
             text-align: center;
             margin-bottom: 22px;
         }
+
         .form-group {
             margin-bottom: 15px;
         }
+
         .form-group label {
             display: block;
             font-size: 13px;
@@ -48,6 +53,7 @@
             color: #7f1d1d;
             margin-bottom: 5px;
         }
+
         .form-group input {
             width: 100%;
             padding: 10px 12px;
@@ -56,20 +62,24 @@
             font-size: 14px;
             outline: none;
         }
+
         .form-group input:focus {
             border-color: #b91c1c;
             background: #fef2f2;
         }
+
         .captcha-row {
             display: flex;
             align-items: center;
             gap: 10px;
             margin-bottom: 8px;
         }
+
         .captcha-img {
             border-radius: 6px;
             height: 44px;
         }
+
         .btn-refresh {
             background: #fee2e2;
             color: #991b1b;
@@ -80,9 +90,11 @@
             font-weight: 700;
             cursor: pointer;
         }
+
         .btn-refresh:hover {
             background: #fecaca;
         }
+
         .btn-login {
             width: 100%;
             background: #b91c1c;
@@ -95,9 +107,11 @@
             cursor: pointer;
             margin-top: 6px;
         }
+
         .btn-login:hover {
             background: #991b1b;
         }
+
         .error-msg {
             color: #b91c1c;
             background: #fee2e2;
@@ -138,7 +152,8 @@
                     <label for="captcha">CAPTCHA</label>
                     <div class="captcha-row">
                         <img id="captchaImg" src="/api/captcha" alt="CAPTCHA" class="captcha-img" />
-                        <button type="button" id="btnRefreshCaptcha" class="btn-refresh" title="Refresh CAPTCHA">&#8635;</button>
+                        <button type="button" id="btnRefreshCaptcha" class="btn-refresh"
+                            title="Refresh CAPTCHA">&#8635;</button>
                     </div>
                     <input type="text" id="captcha" name="captcha" placeholder="Enter characters above" required />
                 </div>

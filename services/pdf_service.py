@@ -1,5 +1,7 @@
 import io
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+
+IST = timezone(timedelta(hours=5, minutes=30))
 from xhtml2pdf import pisa
 
 
@@ -31,7 +33,7 @@ def build_bw_checklist_html(d):
     r2_col2_docs = doc_lines("docs_from_factory", ["COC", "IBR"])
     r2_col2 = f"No. of copies of Manuals: {v('doc_manuals_copies')}" + (f"<br>{r2_col2_docs}" if r2_col2_docs != "&nbsp;" else "")
 
-    now_str = datetime.now().strftime("%d-%m-%Y %I:%M %p")
+    now_str = datetime.now(IST).strftime("%d-%m-%Y %I:%M %p")
     po_id = d.get("id") or ""
     po_id_text = f"SR NO : {po_id}" if po_id else ""
     return f"""<!DOCTYPE html>

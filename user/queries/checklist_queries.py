@@ -121,7 +121,7 @@ def fetch_recent_user_checklists(username, from_date=None, to_date=None, is_admi
             cur.execute(f"""
                 SELECT id, customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
                 FROM dbo.POChecklist
-                WHERE {where_user}created_at >= DATEADD(day, -5, GETDATE())
+                WHERE {where_user}created_at >= DATEADD(day, -5, DATEADD(minute, 330, GETUTCDATE()))
                 ORDER BY id DESC
             """, params)
         return [row_to_dict(cur, r) for r in cur.fetchall()]
@@ -139,8 +139,8 @@ def fetch_checklist_by_id(checklist_id, username, is_admin=False):
 
 
 def insert_checklist(cleaned):
-    cols = ", ".join(ALL_FIELDS)
-    placeholders = ", ".join(["?"] * len(ALL_FIELDS))
+    cols = ", ".join(ALL_FIELDS) + ", created_at"
+    placeholders = ", ".join(["?"] * len(ALL_FIELDS)) + ", DATEADD(minute, 330, GETUTCDATE())"
     values = [cleaned[f] for f in ALL_FIELDS]
     with get_connection() as conn:
         cur = conn.cursor()
@@ -151,7 +151,7 @@ def insert_checklist(cleaned):
 
 
 def update_checklist_by_id(checklist_id, username, cleaned):
-    set_clause = ", ".join([f"{f} = ?" for f in ALL_FIELDS]) + ", updated_at = GETDATE()"
+    set_clause = ", ".join([f"{f} = ?" for f in ALL_FIELDS]) + ", updated_at = DATEADD(minute, 330, GETUTCDATE())"
     values = [cleaned[f] for f in ALL_FIELDS] + [checklist_id, username]
     with get_connection() as conn:
         cur = conn.cursor()
