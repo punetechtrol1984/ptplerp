@@ -7,7 +7,7 @@ DB_CONFIG = {
     "server": "tcp:ptplerpserver.database.windows.net,1433",
     "database": "PTPLERPDB",
     "user": "ptplerpserver-admin",
-    "password": "FkRMvw95fiHP8RL$",
+    "password": "TechDBPune26",
 }
 
 
