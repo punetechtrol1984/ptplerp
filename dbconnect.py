@@ -4,10 +4,10 @@ pyodbc.pooling = True
 
 DB_CONFIG = {
     "driver": "ODBC Driver 18 for SQL Server",
-    "server": "tcp:ptplsqlsrv.database.windows.net,1433",
-    "database": "PTPLDB",
-    "user": "techtrol",
-    "password": "TechDBPune26",
+    "server": "tcp:ptplerpserver.database.windows.net,1433",
+    "database": "PTPLERPDB",
+    "user": "ptplerpserver-admin",
+    "password": "FkRMvw95fiHP8RL$",
 }
 
 
