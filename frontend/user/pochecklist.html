@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CHECK LIST COVER NOTE</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <style>
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
@@ -568,7 +570,7 @@
     <div id="listModal" class="modal no-print" style="display:none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Saved Checklists (ptpldb)</h2>
+                <h2>Saved Checklists</h2>
                 <button type="button" id="btnCloseModal" class="btn-close">&times;</button>
             </div>
             <div class="modal-body">
@@ -1172,6 +1174,15 @@
                 if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault();
             });
         });
+
+        if (typeof flatpickr !== "undefined") {
+            flatpickr('input[name="po_date"], input[name="reference_date"]', {
+                altInput: true,
+                altFormat: "d-m-Y",
+                dateFormat: "Y-m-d",
+                allowInput: true
+            });
+        }
 
         loadIndustryTypes().then(() => {
             setTodayDate();
