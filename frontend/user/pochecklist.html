@@ -520,8 +520,7 @@
                 <button type="button" id="btnSaveDraft" class="btn btn-secondary">Save Draft</button>
                 <button type="button" id="btnSave" class="btn btn-primary">Submit</button>
                 <button type="button" id="btnViewEmail" class="btn btn-primary" style="display:none;">Email</button>
-                <button type="button" onclick="printChecklist()" class="btn btn-secondary">Print</button>
-                <button type="button" id="btnDownloadPdf" onclick="downloadChecklistPdf(this)" class="btn btn-secondary">Download PDF</button>
+                <button type="button" id="btnDownloadPdf" onclick="downloadChecklistPdf(this)" class="btn btn-secondary" disabled>Download PDF</button>
             </div>
         </form>
     </main>
@@ -876,6 +875,7 @@
             document.getElementById("btnSaveDraft").style.display = readonly ? "none" : "inline-block";
             document.getElementById("btnSave").style.display = readonly ? "none" : "inline-block";
             document.getElementById("btnViewEmail").style.display = readonly ? "inline-block" : "none";
+            document.getElementById("btnDownloadPdf").disabled = !readonly;
         }
 
         function resetForm() {
@@ -887,6 +887,7 @@
             document.getElementById("preparedBy").value = currentUsername;
             document.getElementById("recordBadge").textContent = "New Record";
             document.getElementById("btnSave").textContent = "Submit";
+            document.getElementById("btnDownloadPdf").disabled = true;
         }
 
         document.getElementById("btnNew").addEventListener("click", resetForm);
@@ -971,6 +972,7 @@
                     if (!dbRes.ok) throw new Error(dbResult.error || "Submit failed");
                     currentId = dbResult.id;
                     recordId = dbResult.id;
+                    document.getElementById("btnDownloadPdf").disabled = false;
                     finalMsg = dbResult.message + " (draft cleared)";
                 }
 
