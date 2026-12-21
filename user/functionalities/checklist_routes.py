@@ -98,7 +98,7 @@ def get_checklist_pdf(checklist_id):
 def create_checklist():
     data = request.get_json(force=True) or {}
     cleaned = clean_payload(data)
-    if not cleaned.get("customer") or not cleaned.get("po_no"):
+    if not cleaned.get("CU_NAME") or not cleaned.get("po_no"):
         return jsonify({"error": "Customer Name and PO Number are required"}), 400
     cleaned["prepared_by"] = session.get("user")
     new_id = insert_checklist(cleaned)
