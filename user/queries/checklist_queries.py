@@ -37,7 +37,7 @@ DECIMAL_FIELDS = [
 DATE_FIELDS = ["po_date", "reference_date", "checklist_date"]
 
 TEXT_FIELDS = [
-    "customer", "po_no", "sales_unit", "our_ref_no", "distributed_involvement",
+    "CU_NAME", "po_no", "sales_unit", "our_ref_no", "distributed_involvement",
     "industry_type", "product_name", "remark", "payment_terms", "ld_applicable",
     "ld_details", "bank_guarantee", "c1_cpg", "format_enclosed", "advance_received",
     "price_basis", "freight", "freight_mode", "packing_charges", "packing_Type", "transit_insurance",
@@ -67,6 +67,9 @@ def row_to_dict(cursor, row):
 
 
 def clean_payload(data):
+    data = dict(data)
+    if "customer" in data and not data.get("CU_NAME"):
+        data["CU_NAME"] = data["customer"]
     cleaned = {}
     for field in TEXT_FIELDS:
         val = data.get(field)
@@ -91,13 +94,13 @@ def fetch_user_checklists(username, is_admin=False):
         cur = conn.cursor()
         if is_admin:
             cur.execute("""
-                SELECT id, customer, po_no, po_date, our_ref_no, total_po_value, prepared_by, created_at
+                SELECT id, CU_NAME AS customer, po_no, po_date, our_ref_no, total_po_value, prepared_by, created_at
                 FROM dbo.POChecklist
                 ORDER BY id DESC
             """)
         else:
             cur.execute("""
-                SELECT id, customer, po_no, po_date, our_ref_no, total_po_value, prepared_by, created_at
+                SELECT id, CU_NAME AS customer, po_no, po_date, our_ref_no, total_po_value, prepared_by, created_at
                 FROM dbo.POChecklist
                 WHERE prepared_by = ?
                 ORDER BY id DESC
@@ -112,14 +115,14 @@ def fetch_recent_user_checklists(username, from_date=None, to_date=None, is_admi
         params = [] if is_admin else [username]
         if from_date and to_date:
             cur.execute(f"""
-                SELECT id, customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
+                SELECT id, CU_NAME AS customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
                 FROM dbo.POChecklist
                 WHERE {where_user}CAST(created_at AS DATE) BETWEEN CONVERT(DATE, ?, 105) AND CONVERT(DATE, ?, 105)
                 ORDER BY id DESC
             """, params + [from_date, to_date])
         else:
             cur.execute(f"""
-                SELECT id, customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
+                SELECT id, CU_NAME AS customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
                 FROM dbo.POChecklist
                 WHERE {where_user}created_at >= DATEADD(day, -5, DATEADD(minute, 330, GETUTCDATE()))
                 ORDER BY id DESC
@@ -135,7 +138,11 @@ def fetch_checklist_by_id(checklist_id, username, is_admin=False):
         else:
             cur.execute("SELECT * FROM dbo.POChecklist WHERE id = ? AND prepared_by = ?", (checklist_id, username))
         row = cur.fetchone()
-        return row_to_dict(cur, row) if row else None
+        if not row:
+            return None
+        d = row_to_dict(cur, row)
+        d["customer"] = d.get("CU_NAME")
+        return d
 
 
 def insert_checklist(cleaned):
