@@ -9,6 +9,7 @@ from user.queries.checklist_queries import (
     fetch_checklist_by_id,
     fetch_recent_user_checklists,
     fetch_user_checklists,
+    get_checklist_rev_info,
     insert_checklist,
     update_checklist_by_id,
 )
@@ -107,8 +108,22 @@ def create_checklist():
     if not cleaned.get("CU_NAME") or not cleaned.get("po_no"):
         return jsonify({"error": "Customer Name and PO Number are required"}), 400
     cleaned["prepared_by"] = session.get("user")
+    parent_id = data.get("parent_id")
+    if parent_id:
+        info = get_checklist_rev_info(parent_id)
+        if not info:
+            return jsonify({"error": "Original checklist not found"}), 404
+        if not info["is_latest"]:
+            return jsonify({"error": "Only the latest revision can be revised."}), 400
+        cleaned["RevNo"] = info["rev_no"] + 1
+        cleaned["DocNo"] = info["doc_no"]
+        cleaned["LastRev"] = "Y"
+    else:
+        cleaned["RevNo"] = 0
+        cleaned["DocNo"] = None
+        cleaned["LastRev"] = "Y"
     new_id = insert_checklist(cleaned)
-    return jsonify({"id": new_id, "message": "Checklist saved"}), 201
+    return jsonify({"id": new_id, "rev_no": cleaned["RevNo"], "doc_no": cleaned["DocNo"], "message": "Checklist saved"}), 201
 
 
 @checklist_bp.route("/api/checklists/<int:checklist_id>", methods=["PUT"])

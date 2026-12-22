@@ -27,6 +27,13 @@
             cursor: not-allowed !important;
             opacity: 0.7;
         }
+        @keyframes revFade {
+            0%, 100% { opacity: 0.35; }
+            50% { opacity: 1; }
+        }
+        .rev-badge-pulse {
+            animation: revFade 1.8s ease-in-out infinite;
+        }
     </style>
 </head>
 
@@ -71,7 +78,8 @@
 
     <main class="sheet-container">
         <form id="checklistForm" autocomplete="off">
-            <div class="sheet-header">
+            <div class="sheet-header" style="position:relative;">
+                <span id="revBadge" class="rev-badge-pulse" style="display:none; position:absolute; left:16px; background:#ffffff; color:#b91c1c; padding:4px 10px; border-radius:6px; font-size:13px; font-weight:700;"></span>
                 <h1 style="color: white ;" class="sheet-title">CHECK LIST COVER NOTE</h1>
                 <span id="printDateTime" class="print-datetime"></span>
             </div>
@@ -895,13 +903,20 @@
             });
             document.getElementById("btnSaveDraft").style.display = readonly ? "none" : "inline-block";
             document.getElementById("btnSave").style.display = readonly ? "none" : "inline-block";
-            document.getElementById("btnEdit").style.display = (readonly && currentId) ? "inline-block" : "none";
+            document.getElementById("btnEdit").style.display = (readonly && currentId && isLatestRev) ? "inline-block" : "none";
             document.getElementById("btnViewEmail").disabled = !readonly;
             document.getElementById("btnDownloadPdf").disabled = !readonly;
         }
 
+        let currentRevNo = 0;
+        let isLatestRev = true;
+        let isRevising = false;
+
         function resetForm() {
             currentId = null;
+            currentRevNo = 0;
+            isLatestRev = true;
+            isRevising = false;
             form.reset();
             setFormReadOnly(false);
             clearDraftCookie();
@@ -910,6 +925,7 @@
             document.getElementById("recordBadge").textContent = "New Record";
             document.getElementById("btnSave").textContent = "Save";
             document.getElementById("btnEdit").style.display = "none";
+            document.getElementById("revBadge").style.display = "none";
             document.getElementById("btnViewEmail").disabled = true;
             document.getElementById("btnDownloadPdf").disabled = true;
         }
@@ -917,9 +933,13 @@
         document.getElementById("btnNew").addEventListener("click", resetForm);
 
         document.getElementById("btnEdit").addEventListener("click", () => {
+            isRevising = true;
             setFormReadOnly(false);
             document.getElementById("btnEdit").style.display = "none";
-            document.getElementById("btnSave").textContent = "Update";
+            document.getElementById("btnSave").textContent = "Save";
+            const revBadge = document.getElementById("revBadge");
+            revBadge.textContent = `RevNo : ${currentRevNo + 1}`;
+            revBadge.style.display = "inline-block";
         });
 
         document.getElementById("btnSave").addEventListener("click", async () => {
@@ -938,28 +958,33 @@
                 return;
             }
             saveBtn.disabled = true;
-            saveBtn.textContent = currentId ? "Updating..." : "Saving...";
+            saveBtn.textContent = "Saving...";
             try {
-                const url = currentId ? `/api/checklists/${currentId}` : "/api/checklists";
-                const method = currentId ? "PUT" : "POST";
-                const res = await fetch(url, {
-                    method,
+                const payload = getFormData();
+                if (isRevising && currentId) {
+                    payload.parent_id = currentId;
+                }
+                const res = await fetch("/api/checklists", {
+                    method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(getFormData()),
+                    body: JSON.stringify(payload),
                 });
                 const result = await res.json();
                 if (!res.ok) throw new Error(result.error || "Save failed");
-                if (result.id) currentId = result.id;
+                currentId = result.id;
+                currentRevNo = result.rev_no ?? 0;
+                isLatestRev = true;
+                isRevising = false;
+                document.getElementById("revBadge").style.display = "none";
                 clearDraftCookie();
-                document.getElementById("recordBadge").textContent = `ID #${currentId}`;
+                document.getElementById("recordBadge").textContent = `ID #${currentId} (Rev ${currentRevNo})`;
                 setFormReadOnly(true);
-                document.getElementById("btnEdit").style.display = "inline-block";
                 showToast(result.message || "Checklist saved!");
             } catch (err) {
                 showToast(err.message, true);
             } finally {
                 saveBtn.disabled = false;
-                saveBtn.textContent = currentId ? "Update" : "Save";
+                saveBtn.textContent = "Save";
             }
         });
 
@@ -1115,10 +1140,14 @@
         window.loadChecklist = async function (id) {
             const res = await fetch(`/api/checklists/${id}`);
             const data = await res.json();
+            currentId = id;
+            currentRevNo = data.RevNo ?? 0;
+            isLatestRev = data.is_latest_rev !== false;
+            isRevising = false;
+            document.getElementById("revBadge").style.display = "none";
             setFormData(data);
             setFormReadOnly(true);
-            currentId = id;
-            document.getElementById("recordBadge").textContent = `Record #${id} (View Only)`;
+            document.getElementById("recordBadge").textContent = `ID #${id} (Rev ${currentRevNo})`;
             modal.style.display = "none";
             showToast(`Loaded checklist #${id} (View Only)`);
         };
@@ -1245,10 +1274,13 @@
                     if (res.ok) {
                         const row = await res.json();
                         currentId = row.id;
+                        currentRevNo = row.RevNo ?? 0;
+                        isLatestRev = row.is_latest_rev !== false;
+                        isRevising = false;
+                        document.getElementById("revBadge").style.display = "none";
                         setFormData(row);
-                        document.getElementById("recordBadge").textContent = `ID #${row.id}`;
+                        document.getElementById("recordBadge").textContent = `ID #${row.id} (Rev ${currentRevNo})`;
                         setFormReadOnly(true);
-                        document.getElementById("btnEdit").style.display = "inline-block";
                         return;
                     }
                 } catch (_) {}

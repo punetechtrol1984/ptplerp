@@ -47,10 +47,11 @@ TEXT_FIELDS = [
     "bill_to_party", "ship_to_party", "oa_points", "special_instruction",
     "inspection", "inspection_charges", "tpi_charges", "inspection_agency_details",
     "doc_spada", "docs_before_manufacturing", "docs_prior_to_despatch",
-    "doc_manuals_copies", "docs_from_factory", "prepared_by",
+    "doc_manuals_copies", "docs_from_factory", "prepared_by", "LastRev",
 ]
 
-ALL_FIELDS = TEXT_FIELDS + DATE_FIELDS + DECIMAL_FIELDS
+INT_FIELDS = ["RevNo", "DocNo"]
+ALL_FIELDS = TEXT_FIELDS + DATE_FIELDS + DECIMAL_FIELDS + INT_FIELDS
 
 
 def serialize_value(val):
@@ -86,6 +87,12 @@ def clean_payload(data):
                 cleaned[field] = float(val)
             except (ValueError, TypeError):
                 cleaned[field] = None
+    for field in INT_FIELDS:
+        val = data.get(field)
+        try:
+            cleaned[field] = int(val) if val not in (None, "") else 0
+        except (ValueError, TypeError):
+            cleaned[field] = 0
     return cleaned
 
 
@@ -125,7 +132,7 @@ def fetch_recent_user_checklists(username, from_date=None, to_date=None, is_admi
             total = cur.fetchone()[0]
             offset = (page - 1) * per_page
             cur.execute(f"""
-                SELECT id, CU_NAME AS customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
+                SELECT id, CU_NAME AS customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, LastRev, created_at
                 FROM dbo.POChecklist
                 WHERE {where_clause}
                 ORDER BY id DESC
@@ -154,7 +161,32 @@ def fetch_checklist_by_id(checklist_id, username, is_admin=False):
             return None
         d = row_to_dict(cur, row)
         d["customer"] = d.get("CU_NAME")
+        d["RevNo"] = d.get("RevNo") if d.get("RevNo") is not None else 0
+        cur.execute(
+            "SELECT MAX(ISNULL(RevNo, 0)) FROM dbo.POChecklist WHERE CU_NAME = ? AND po_no = ?",
+            (d.get("CU_NAME"), d.get("po_no")),
+        )
+        max_rev_row = cur.fetchone()
+        max_rev = max_rev_row[0] if max_rev_row and max_rev_row[0] is not None else 0
+        d["is_latest_rev"] = (d["RevNo"] == max_rev)
         return d
+
+
+def get_checklist_rev_info(checklist_id):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT CU_NAME, po_no, ISNULL(RevNo, 0), ISNULL(DocNo, id), LastRev FROM dbo.POChecklist WHERE id = ?", (checklist_id,))
+        row = cur.fetchone()
+        if not row:
+            return None
+        cu_name, po_no, rev_no, doc_no, last_rev = row[0], row[1], row[2], row[3], row[4]
+        if last_rev is not None:
+            is_latest = (str(last_rev).strip().upper() == "Y")
+        else:
+            cur.execute("SELECT MAX(ISNULL(RevNo, 0)) FROM dbo.POChecklist WHERE CU_NAME = ? AND po_no = ?", (cu_name, po_no))
+            max_rev = cur.fetchone()[0] or 0
+            is_latest = (rev_no == max_rev)
+        return {"rev_no": rev_no, "doc_no": doc_no, "is_latest": is_latest}
 
 
 def insert_checklist(cleaned):
@@ -163,8 +195,13 @@ def insert_checklist(cleaned):
     values = [cleaned[f] for f in ALL_FIELDS]
     with get_connection() as conn:
         cur = conn.cursor()
+        if cleaned.get("DocNo"):
+            cur.execute("UPDATE dbo.POChecklist SET LastRev = 'N' WHERE DocNo = ?", (cleaned["DocNo"],))
         cur.execute(f"INSERT INTO dbo.POChecklist ({cols}) OUTPUT INSERTED.id VALUES ({placeholders})", values)
         new_id = cur.fetchone()[0]
+        if not cleaned.get("DocNo"):
+            cur.execute("UPDATE dbo.POChecklist SET DocNo = ? WHERE id = ?", (new_id, new_id))
+            cleaned["DocNo"] = new_id
         conn.commit()
     return new_id
 
