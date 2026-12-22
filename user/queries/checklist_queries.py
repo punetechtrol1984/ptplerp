@@ -108,25 +108,37 @@ def fetch_user_checklists(username, is_admin=False):
         return [row_to_dict(cur, r) for r in cur.fetchall()]
 
 
-def fetch_recent_user_checklists(username, from_date=None, to_date=None, is_admin=False):
+def fetch_recent_user_checklists(username, from_date=None, to_date=None, is_admin=False, page=None, per_page=None):
     with get_connection() as conn:
         cur = conn.cursor()
         where_user = "" if is_admin else "prepared_by = ? AND "
         params = [] if is_admin else [username]
         if from_date and to_date:
-            cur.execute(f"""
-                SELECT id, CU_NAME AS customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
-                FROM dbo.POChecklist
-                WHERE {where_user}CAST(created_at AS DATE) BETWEEN CONVERT(DATE, ?, 105) AND CONVERT(DATE, ?, 105)
-                ORDER BY id DESC
-            """, params + [from_date, to_date])
+            where_clause = f"{where_user}CAST(created_at AS DATE) BETWEEN CONVERT(DATE, ?, 105) AND CONVERT(DATE, ?, 105)"
+            q_params = params + [from_date, to_date]
         else:
+            where_clause = f"{where_user}created_at >= DATEADD(day, -5, DATEADD(minute, 330, GETUTCDATE()))"
+            q_params = params
+
+        if page is not None and per_page is not None:
+            cur.execute(f"SELECT COUNT(*) FROM dbo.POChecklist WHERE {where_clause}", q_params)
+            total = cur.fetchone()[0]
+            offset = (page - 1) * per_page
             cur.execute(f"""
                 SELECT id, CU_NAME AS customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
                 FROM dbo.POChecklist
-                WHERE {where_user}created_at >= DATEADD(day, -5, DATEADD(minute, 330, GETUTCDATE()))
+                WHERE {where_clause}
                 ORDER BY id DESC
-            """, params)
+                OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+            """, q_params + [offset, per_page])
+            return {"rows": [row_to_dict(cur, r) for r in cur.fetchall()], "total": total, "page": page, "per_page": per_page}
+
+        cur.execute(f"""
+            SELECT id, CU_NAME AS customer, po_no, po_date, our_ref_no, industry_type, total_po_value, prepared_by, created_at
+            FROM dbo.POChecklist
+            WHERE {where_clause}
+            ORDER BY id DESC
+        """, q_params)
         return [row_to_dict(cur, r) for r in cur.fetchall()]
 
 

@@ -46,7 +46,9 @@ def list_recent_checklists():
     user = session.get("user")
     from_date = (request.args.get("from") or "").strip()
     to_date = (request.args.get("to") or "").strip()
-    return jsonify(fetch_recent_user_checklists(user, from_date, to_date, is_admin=is_user_admin(user)))
+    page = request.args.get("page", type=int)
+    per_page = request.args.get("per_page", type=int)
+    return jsonify(fetch_recent_user_checklists(user, from_date, to_date, is_admin=is_user_admin(user), page=page, per_page=per_page))
 
 
 @checklist_bp.route("/api/checklists/<int:checklist_id>", methods=["GET"])
@@ -55,6 +57,9 @@ def get_checklist(checklist_id):
     row = fetch_checklist_by_id(checklist_id, user, is_admin=is_user_admin(user))
     if not row:
         return jsonify({"error": "Checklist not found"}), 404
+    fullname = get_user_fullname(row.get("prepared_by") or user)
+    if fullname:
+        row["prepared_by"] = fullname
     return jsonify(row)
 
 

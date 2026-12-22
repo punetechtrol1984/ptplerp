@@ -528,6 +528,9 @@
                     <button type="button" id="btnLoadList" class="btn btn-secondary">Saved Checklists</button>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="btnEdit" class="btn btn-secondary" style="display:none;">Edit</button>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" id="btnSave" class="btn btn-secondary">Save</button>
                     <button type="button" id="btnViewEmail" class="btn btn-secondary" disabled>Email</button>
                     <button type="button" id="btnDownloadPdf" onclick="downloadChecklistPdf(this)"
@@ -892,6 +895,7 @@
             });
             document.getElementById("btnSaveDraft").style.display = readonly ? "none" : "inline-block";
             document.getElementById("btnSave").style.display = readonly ? "none" : "inline-block";
+            document.getElementById("btnEdit").style.display = (readonly && currentId) ? "inline-block" : "none";
             document.getElementById("btnViewEmail").disabled = !readonly;
             document.getElementById("btnDownloadPdf").disabled = !readonly;
         }
@@ -905,11 +909,18 @@
             document.getElementById("preparedBy").value = currentUsername;
             document.getElementById("recordBadge").textContent = "New Record";
             document.getElementById("btnSave").textContent = "Save";
+            document.getElementById("btnEdit").style.display = "none";
             document.getElementById("btnViewEmail").disabled = true;
             document.getElementById("btnDownloadPdf").disabled = true;
         }
 
         document.getElementById("btnNew").addEventListener("click", resetForm);
+
+        document.getElementById("btnEdit").addEventListener("click", () => {
+            setFormReadOnly(false);
+            document.getElementById("btnEdit").style.display = "none";
+            document.getElementById("btnSave").textContent = "Update";
+        });
 
         document.getElementById("btnSave").addEventListener("click", async () => {
             const saveBtn = document.getElementById("btnSave");
@@ -927,25 +938,28 @@
                 return;
             }
             saveBtn.disabled = true;
-            saveBtn.textContent = "Saving...";
+            saveBtn.textContent = currentId ? "Updating..." : "Saving...";
             try {
-                const res = await fetch("/api/checklists", {
-                    method: "POST",
+                const url = currentId ? `/api/checklists/${currentId}` : "/api/checklists";
+                const method = currentId ? "PUT" : "POST";
+                const res = await fetch(url, {
+                    method,
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(getFormData()),
                 });
                 const result = await res.json();
-                if (!res.ok) throw new Error(result.error || "Submit failed");
-                currentId = result.id;
+                if (!res.ok) throw new Error(result.error || "Save failed");
+                if (result.id) currentId = result.id;
                 clearDraftCookie();
-                document.getElementById("recordBadge").textContent = `ID #${result.id}`;
+                document.getElementById("recordBadge").textContent = `ID #${currentId}`;
                 setFormReadOnly(true);
+                document.getElementById("btnEdit").style.display = "inline-block";
                 showToast(result.message || "Checklist saved!");
             } catch (err) {
                 showToast(err.message, true);
             } finally {
                 saveBtn.disabled = false;
-                saveBtn.textContent = "Save";
+                saveBtn.textContent = currentId ? "Update" : "Save";
             }
         });
 
@@ -1222,8 +1236,23 @@
             });
         }
 
-        loadIndustryTypes().then(() => {
+        loadIndustryTypes().then(async () => {
             setTodayDate();
+            const openId = new URLSearchParams(window.location.search).get("id");
+            if (openId) {
+                try {
+                    const res = await fetch(`/api/checklists/${openId}`);
+                    if (res.ok) {
+                        const row = await res.json();
+                        currentId = row.id;
+                        setFormData(row);
+                        document.getElementById("recordBadge").textContent = `ID #${row.id}`;
+                        setFormReadOnly(true);
+                        document.getElementById("btnEdit").style.display = "inline-block";
+                        return;
+                    }
+                } catch (_) {}
+            }
             const draft = getDraftCookie();
             if (draft) {
                 setFormData(draft);
