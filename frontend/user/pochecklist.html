@@ -831,9 +831,10 @@
                 const url = URL.createObjectURL(blob);
                 const poNo = (document.getElementById("poNoInput").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
                 const customer = (document.getElementById("customerInput").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+                const customerShort = (customer || "NA").slice(0, 10);
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = `poChecklist_${poNo || "NA"}_${customer || "NA"}.pdf`;
+                a.download = `Checklist_${customerShort}_${poNo || "NA"}.pdf`;
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
@@ -1143,9 +1144,10 @@
                 const url = URL.createObjectURL(blob);
                 const poNo = (document.getElementById("poNoInput").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
                 const customer = (document.getElementById("customerInput").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+                const customerShort = (customer || "NA").slice(0, 10);
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = `poChecklist_${poNo || "NA"}_${customer || "NA"}.pdf`;
+                a.download = `Checklist_${customerShort}_${poNo || "NA"}.pdf`;
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
