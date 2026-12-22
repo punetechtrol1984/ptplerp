@@ -85,9 +85,7 @@ def build_bw_checklist_html(d):
       <td colspan="5" style="padding:0;">
         <table style="width:100%; border-collapse:collapse; margin:0;">
           <tr>
-            <th style="border-top:none; border-left:none;">IGST (%)</th><td style="border-top:none;">{v('tax_igst')}</td>
-            <th style="border-top:none;">SGST (%)</th><td style="border-top:none;">{v('tax_sgst')}</td>
-            <th style="border-top:none;">CGST (%)</th><td style="border-top:none; border-right:none;">{v('tax_cgst')}</td>
+            <th style="border-top:none; border-left:none;">GST (%)</th><td colspan="5" style="border-top:none; border-right:none;">{v('gst_percent')}</td>
           </tr>
           <tr>
             <th style="border-left:none; border-bottom:none;">SEZ (%)</th><td style="border-bottom:none;">{v('tax_sez')}</td>

@@ -43,7 +43,7 @@ TEXT_FIELDS = [
     "price_basis", "freight", "freight_mode", "packing_charges", "packing_Type", "transit_insurance",
     "pre_despatch_intimation", "transportation", "name_of_transporter",
     "delivery_period", "warranty", "tax_igst", "tax_sgst", "tax_cgst",
-    "tax_sez", "tax_me", "po_tax_confirms", "gst_no_bill_to", "gst_no_ship_to",
+    "gst_percent", "tax_sez", "tax_me", "po_tax_confirms", "gst_no_bill_to", "gst_no_ship_to",
     "bill_to_party", "ship_to_party", "oa_points", "special_instruction",
     "inspection", "inspection_charges", "tpi_charges", "inspection_agency_details",
     "doc_spada", "docs_before_manufacturing", "docs_prior_to_despatch",

@@ -14,9 +14,18 @@
             -webkit-appearance: none;
             margin: 0;
         }
+
         input[type="number"] {
             -moz-appearance: textfield;
             appearance: textfield;
+        }
+
+        .btn:disabled {
+            background: #d1d5db !important;
+            color: #6b7280 !important;
+            border-color: #d1d5db !important;
+            cursor: not-allowed !important;
+            opacity: 0.7;
         }
     </style>
 </head>
@@ -52,7 +61,8 @@
         <div class="nav-section nav-dept">Sales</div>
         <a href="/checklist_Entry" class="nav-link nav-sub-2 active">PO Checklist Entry</a>
         <a href="/checklist_List" class="nav-link nav-sub-2">PO Checklist List</a>
-        <div class="nav-section admin-only" style="display:none; border-top:1px solid #fee2e2; margin-top:8px;">System</div>
+        <div class="nav-section admin-only" style="display:none; border-top:1px solid #fee2e2; margin-top:8px;">System
+        </div>
         <div class="nav-section nav-dept admin-only" style="display:none;">Administrator</div>
         <a href="/user" class="nav-link nav-sub-2 admin-only" style="display:none;">Users</a>
     </nav>
@@ -328,15 +338,9 @@
                     <td colspan="5"><input type="text" name="warranty" /></td>
                 </tr>
                 <tr>
-                    <th rowspan="3">M) Taxes/Duties</th>
-                    <th>IGST (%):</th>
-                    <td><input type="text" name="tax_igst" /></td>
-                    <th>SGST (%):</th>
-                    <td colspan="2"><input type="text" name="tax_sgst" /></td>
-                </tr>
-                <tr>
-                    <th>CGST (%):</th>
-                    <td><input type="text" name="tax_cgst" /></td>
+                    <th rowspan="2">M) Taxes/Duties</th>
+                    <th>GST (%):</th>
+                    <td><input type="text" name="gst_percent" /></td>
                     <th>SEZ (%):</th>
                     <td colspan="2"><input type="text" name="tax_sez" /></td>
                 </tr>
@@ -516,13 +520,19 @@
                 </tr>
             </table>
 
-            <div class="form-actions no-print">
-                <button type="button" id="btnNew" class="btn btn-secondary">New</button>
-                <button type="button" id="btnLoadList" class="btn btn-secondary">Saved Checklists</button>
-                <button type="button" id="btnSaveDraft" class="btn btn-secondary">Save Draft</button>
-                <button type="button" id="btnSave" class="btn btn-primary">Submit</button>
-                <button type="button" id="btnViewEmail" class="btn btn-primary" style="display:none;">Email</button>
-                <button type="button" id="btnDownloadPdf" onclick="downloadChecklistPdf(this)" class="btn btn-secondary" disabled>Download PDF</button>
+            <div class="form-actions no-print"
+                style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="btnNew" class="btn btn-secondary">New</button>
+                    <button type="button" id="btnSaveDraft" class="btn btn-secondary">Save Draft</button>
+                    <button type="button" id="btnLoadList" class="btn btn-secondary">Saved Checklists</button>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="btnSave" class="btn btn-secondary">Save</button>
+                    <button type="button" id="btnViewEmail" class="btn btn-secondary" disabled>Email</button>
+                    <button type="button" id="btnDownloadPdf" onclick="downloadChecklistPdf(this)"
+                        class="btn btn-secondary" disabled>Download PDF</button>
+                </div>
             </div>
         </form>
     </main>
@@ -536,17 +546,21 @@
             </div>
             <div class="modal-body" style="padding: 20px;">
                 <form id="emailForm" autocomplete="off">
-                    <div id="emailModalStatus" style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:4px; font-size:13px; font-weight:600;"></div>
+                    <div id="emailModalStatus"
+                        style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:4px; font-size:13px; font-weight:600;">
+                    </div>
                     <div style="margin-bottom: 12px;">
                         <label style="display:block; font-weight:600; margin-bottom:4px;">Receiver Email ID(s)
                             (optional)</label>
-                        <input type="text" id="emailTo" autocomplete="off" placeholder="Separate multiple emails with comma or space (leave blank to save only)"
+                        <input type="text" id="emailTo" autocomplete="off"
+                            placeholder="Separate multiple emails with comma or space (leave blank to save only)"
                             style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
                     </div>
                     <div style="margin-bottom: 12px;">
                         <label style="display:block; font-weight:600; margin-bottom:4px;">CC Email ID(s)
                             (optional)</label>
-                        <input type="text" id="emailCc" autocomplete="off" placeholder="Optional CC emails separated by comma or space"
+                        <input type="text" id="emailCc" autocomplete="off"
+                            placeholder="Optional CC emails separated by comma or space"
                             style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
                     </div>
                     <div style="margin-bottom: 12px;">
@@ -559,7 +573,8 @@
                         <textarea id="emailBody" rows="6" placeholder="Optional message..."
                             style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;"></textarea>
                     </div>
-                    <button type="submit" id="btnSendEmail" class="btn btn-primary" style="width:100%; padding:10px; font-size:15px;">Send
+                    <button type="submit" id="btnSendEmail" class="btn btn-primary"
+                        style="width:100%; padding:10px; font-size:15px;">Send
                         Email</button>
                 </form>
             </div>
@@ -876,7 +891,7 @@
             });
             document.getElementById("btnSaveDraft").style.display = readonly ? "none" : "inline-block";
             document.getElementById("btnSave").style.display = readonly ? "none" : "inline-block";
-            document.getElementById("btnViewEmail").style.display = readonly ? "inline-block" : "none";
+            document.getElementById("btnViewEmail").disabled = !readonly;
             document.getElementById("btnDownloadPdf").disabled = !readonly;
         }
 
@@ -888,13 +903,16 @@
             setTodayDate();
             document.getElementById("preparedBy").value = currentUsername;
             document.getElementById("recordBadge").textContent = "New Record";
-            document.getElementById("btnSave").textContent = "Submit";
+            document.getElementById("btnSave").textContent = "Save";
+            document.getElementById("btnViewEmail").disabled = true;
             document.getElementById("btnDownloadPdf").disabled = true;
         }
 
         document.getElementById("btnNew").addEventListener("click", resetForm);
 
-        document.getElementById("btnSave").addEventListener("click", () => {
+        document.getElementById("btnSave").addEventListener("click", async () => {
+            const saveBtn = document.getElementById("btnSave");
+            if (saveBtn.disabled) return;
             const customer = document.getElementById("customerInput").value.trim();
             const poNo = document.getElementById("poNoInput").value.trim();
             if (!customer) {
@@ -907,9 +925,27 @@
                 document.getElementById("poNoInput").focus();
                 return;
             }
-            document.getElementById("emailSubject").value = `Checklist : ${customer}-${poNo}`;
-            document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${customer}\nPO No. : ${poNo}\nThanks and Regards,\n${currentUsername}.`;
-            emailModal.style.display = "flex";
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Saving...";
+            try {
+                const res = await fetch("/api/checklists", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(getFormData()),
+                });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.error || "Submit failed");
+                currentId = result.id;
+                clearDraftCookie();
+                document.getElementById("recordBadge").textContent = `ID #${result.id}`;
+                setFormReadOnly(true);
+                showToast(result.message || "Checklist saved!");
+            } catch (err) {
+                showToast(err.message, true);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Save";
+            }
         });
 
         document.getElementById("btnViewEmail").addEventListener("click", () => {
@@ -1047,9 +1083,9 @@
             <td>${r.prepared_by || ""}</td>
             <td><button type="button" class="btn btn-primary btn-sm" onclick="loadChecklist(${r.id})">Open</button></td>
           `;
-                    tbody.appendChild(tr);
-                });
-            }
+                        tbody.appendChild(tr);
+                    });
+                }
                 modal.style.display = "flex";
             } finally {
                 btn.disabled = false;
