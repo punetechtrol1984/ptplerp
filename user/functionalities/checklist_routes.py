@@ -81,7 +81,8 @@ def get_checklist_pdf(checklist_id):
     if not data:
         return jsonify({"error": "Checklist not found"}), 404
 
-    fullname = get_user_fullname(username)
+    creator = data.get("prepared_by") or username
+    fullname = get_user_fullname(creator)
     if fullname:
         data["prepared_by"] = fullname
 
