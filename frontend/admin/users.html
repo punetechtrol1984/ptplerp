@@ -168,6 +168,7 @@
                         <button type="submit" id="btnSubmitUser" class="btn-primary-red" style="cursor:pointer;">Create User</button>
                         <button type="button" id="btnTestUserEmail" class="btn-primary-red" style="display:none; background:#573636; cursor:pointer;">Test Email</button>
                         <button type="button" id="btnCancelEdit" class="btn-primary-red" style="display:none; background:#573636; cursor:pointer;">Cancel</button>
+                        <span id="testEmailDebug" style="font-size:12px; color:#573636; margin-left:8px;"></span>
                     </div>
                 </form>
 
@@ -273,6 +274,7 @@
             document.getElementById("btnSubmitUser").textContent = "Create User";
             document.getElementById("btnCancelEdit").style.display = "none";
             document.getElementById("btnTestUserEmail").style.display = "none";
+            document.getElementById("testEmailDebug").textContent = "";
             document.getElementById("emailPasswordGroup").style.display = "none";
             document.getElementById("resetPwSection").style.display = "none";
             document.getElementById("passwordGroup").style.display = "block";
@@ -316,6 +318,11 @@
                 msgBox.textContent = data.message || data.error;
                 msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
                 msgBox.style.display = "block";
+                if (data.debug) {
+                    const d = data.debug;
+                    document.getElementById("testEmailDebug").textContent =
+                        `Server: ${d.server} | Port: ${d.port} | Email: ${d.to} | CC: ${d.cc} | Body: ${d.body}`;
+                }
                 if (res.ok) {
                     if (editingUserId === id) exitEditMode();
                     loadUsers();
@@ -348,6 +355,11 @@
                 msgBox.textContent = data.message || data.error;
                 msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
                 msgBox.style.display = "block";
+                if (data.debug) {
+                    const d = data.debug;
+                    document.getElementById("testEmailDebug").textContent =
+                        `Server: ${d.server} | Port: ${d.port} | Email: ${d.to} | CC: ${d.cc} | Body: ${d.body}`;
+                }
             } finally {
                 btn.disabled = false;
                 btn.textContent = origText;
@@ -384,6 +396,11 @@
                 msgBox.textContent = data.message || data.error;
                 msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
                 msgBox.style.display = "block";
+                if (data.debug) {
+                    const d = data.debug;
+                    document.getElementById("testEmailDebug").textContent =
+                        `Server: ${d.server} | Port: ${d.port} | Email: ${d.to} | CC: ${d.cc} | Body: ${d.body}`;
+                }
             } finally {
                 btn.disabled = false;
                 btn.textContent = origText;
@@ -420,6 +437,11 @@
                 msgBox.textContent = data.message || data.error;
                 msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
                 msgBox.style.display = "block";
+                if (data.debug) {
+                    const d = data.debug;
+                    document.getElementById("testEmailDebug").textContent =
+                        `Server: ${d.server} | Port: ${d.port} | Email: ${d.to} | CC: ${d.cc} | Body: ${d.body}`;
+                }
                 if (res.ok) {
                     exitEditMode();
                     loadUsers();

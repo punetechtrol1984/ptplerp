@@ -138,6 +138,7 @@ def api_send_email():
 
 @email_bp.route("/api/test-email", methods=["POST"])
 def api_test_email():
+    debug_info = {}
     try:
         data = request.get_json(silent=True) or {}
         sender_email = (data.get("email") or "").strip()
@@ -148,7 +149,29 @@ def api_test_email():
             if not row or not row[0] or not row[1]:
                 return jsonify({"error": "Please enter/save SMTP Email ID and Password first."}), 400
             sender_email, sender_pw = row[0], row[1]
+
+        domain = sender_email.split("@")[-1].lower()
+        cfg = _get_smtp_config_for_domain(domain)
+        if cfg:
+            smtp_host, smtp_port, use_ssl = cfg
+        else:
+            smtp_host = os.environ.get("SMTP_HOST") or (
+                "smtp.office365.com"
+                if any(k in domain for k in ("punetechtrol", "outlook", "hotmail", "office365"))
+                else "smtp.gmail.com"
+            )
+            smtp_port = int(os.environ.get("SMTP_PORT", 587))
+            use_ssl = False
+
+        debug_info = {
+            "server": smtp_host,
+            "port": smtp_port,
+            "ssl": use_ssl,
+            "to": sender_email,
+            "cc": "-",
+            "body": "PTPL TEST EMAIL",
+        }
         _send_via_smtp(sender_email, sender_pw, [sender_email], [], "PTPL TEST EMAIL", "PTPL TEST EMAIL", None)
-        return jsonify({"message": f"Test email sent to {sender_email}"})
+        return jsonify({"message": f"Test email sent to {sender_email}", "debug": debug_info})
     except Exception as e:
-        return jsonify({"error": f"SMTP Error: {str(e)}"}), 500
+        return jsonify({"error": f"SMTP Error: {str(e)}", "debug": debug_info}), 500
