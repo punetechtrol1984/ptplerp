@@ -118,7 +118,10 @@
                             <button type="button" id="toggleEmailPw" title="Show/Hide Password" style="padding:8px 10px; border:1px solid #fca5a5; background:#fee2e2; color:#991b1b; border-radius:6px; cursor:pointer; font-size:14px;">&#128065;</button>
                         </div>
                     </div>
-                    <button type="submit" class="btn-primary-red" style="cursor:pointer;">Save Email Settings</button>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <button type="submit" class="btn-primary-red" style="cursor:pointer;">Save Email Settings</button>
+                        <button type="button" id="btnTestEmail" class="btn-primary-red" style="cursor:pointer; background:#573636;">Test Email</button>
+                    </div>
                 </form>
             </div>
 
@@ -226,6 +229,25 @@
             }
         });
 
+        document.getElementById("btnTestEmail").addEventListener("click", async () => {
+            const btn = document.getElementById("btnTestEmail");
+            if (btn.disabled) return;
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+            smtpMsgBox.style.display = "none";
+            try {
+                const res = await fetch("/api/test-email", { method: "POST" });
+                const data = await res.json();
+                smtpMsgBox.textContent = data.message || data.error;
+                smtpMsgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                smtpMsgBox.style.display = "block";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        });
+
         const msgBox = document.getElementById("msgBox");
         document.getElementById("pwForm").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -278,7 +300,26 @@
         });
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get("change_password") === "1") {
-            const msgBox = document.getElementById("msgBox");
+            document.getElementById("btnTestEmail").addEventListener("click", async () => {
+            const btn = document.getElementById("btnTestEmail");
+            if (btn.disabled) return;
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+            smtpMsgBox.style.display = "none";
+            try {
+                const res = await fetch("/api/test-email", { method: "POST" });
+                const data = await res.json();
+                smtpMsgBox.textContent = data.message || data.error;
+                smtpMsgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                smtpMsgBox.style.display = "block";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        });
+
+        const msgBox = document.getElementById("msgBox");
             if (msgBox) {
                 msgBox.textContent = "You are using the default password (123456). Please change your password now.";
                 msgBox.className = "msg-box error";

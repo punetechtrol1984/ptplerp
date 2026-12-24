@@ -44,6 +44,7 @@ def api_create_user():
     username = (data.get("username") or "").strip()
     fullname = (data.get("fullname") or "").strip() or None
     email = (data.get("email") or "").strip() or None
+    email_password = data.get("email_password") or None
     password = data.get("password") or ""
     administrator = 1 if data.get("administrator") else 0
     raw_tk = str(data.get("tk_no") if data.get("tk_no") is not None else "").strip()
@@ -55,7 +56,7 @@ def api_create_user():
     if not username or not password:
         return jsonify({"error": "Username and password are required"}), 400
 
-    ok, msg = create_user(username, fullname, email, ph.hash(password), administrator, tk_no)
+    ok, msg = create_user(username, fullname, email, ph.hash(password), administrator, tk_no, email_password)
     return jsonify({"message" if ok else "error": msg}), 201 if ok else 400
 
 
@@ -67,6 +68,7 @@ def api_update_user(user_id):
     username = (data.get("username") or "").strip()
     fullname = (data.get("fullname") or "").strip() or None
     email = (data.get("email") or "").strip() or None
+    email_password = data.get("email_password") or None
     administrator = 1 if data.get("administrator") else 0
     raw_tk = str(data.get("tk_no") if data.get("tk_no") is not None else "").strip()
     try:
@@ -77,7 +79,7 @@ def api_update_user(user_id):
     if not username:
         return jsonify({"error": "Username is required"}), 400
 
-    ok, code, msg = update_user(user_id, username, fullname, email, administrator, tk_no)
+    ok, code, msg = update_user(user_id, username, fullname, email, administrator, tk_no, email_password)
     return jsonify({"message" if ok else "error": msg}), code
 
 

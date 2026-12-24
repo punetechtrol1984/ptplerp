@@ -60,9 +60,10 @@ def _send_via_smtp(sender_email, sender_pw, to_list, cc_list, subject, body_text
         html_body = html.escape(body_text).replace("\n", "<br>")
         msg.attach(MIMEText(f'<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;">{html_body}</div>', "html"))
 
-    pdf_part = MIMEApplication(pdf_bytes, _subtype="pdf")
-    pdf_part.add_header("Content-Disposition", "attachment", filename="checklist.pdf")
-    msg.attach(pdf_part)
+    if pdf_bytes:
+        pdf_part = MIMEApplication(pdf_bytes, _subtype="pdf")
+        pdf_part.add_header("Content-Disposition", "attachment", filename="checklist.pdf")
+        msg.attach(pdf_part)
 
     all_recipients = to_list + cc_list
     if cfg:
@@ -133,3 +134,21 @@ def api_send_email():
         return jsonify({"message": f"Email sent via fallback ({fallback[0]}) to {', '.join(to_list)}"})
     except Exception as e:
         return jsonify({"error": f"Email Error: {str(e)}"}), 500
+
+
+@email_bp.route("/api/test-email", methods=["POST"])
+def api_test_email():
+    try:
+        data = request.get_json(silent=True) or {}
+        sender_email = (data.get("email") or "").strip()
+        sender_pw = data.get("email_password") or ""
+        if not sender_email or not sender_pw:
+            username = session.get("user")
+            row = get_user_smtp_and_fullname(username)
+            if not row or not row[0] or not row[1]:
+                return jsonify({"error": "Please enter/save SMTP Email ID and Password first."}), 400
+            sender_email, sender_pw = row[0], row[1]
+        _send_via_smtp(sender_email, sender_pw, [sender_email], [], "PTPL TEST EMAIL", "PTPL TEST EMAIL", None)
+        return jsonify({"message": f"Test email sent to {sender_email}"})
+    except Exception as e:
+        return jsonify({"error": f"SMTP Error: {str(e)}"}), 500

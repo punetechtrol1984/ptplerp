@@ -12,11 +12,11 @@ def is_user_admin(username):
 def list_all_users(row_to_dict):
     with get_connection() as conn:
         cur = conn.cursor()
-        cur.execute("SELECT id, username, fullname, email, tk_no, administrator, created_at FROM dbo.USERS ORDER BY id")
+        cur.execute("SELECT id, username, fullname, email, email_password, tk_no, administrator, created_at FROM dbo.USERS ORDER BY id")
         return [row_to_dict(cur, r) for r in cur.fetchall()]
 
 
-def create_user(username, fullname, email, password_hash, administrator, tk_no=None):
+def create_user(username, fullname, email, password_hash, administrator, tk_no=None, email_password=None):
     with get_connection() as conn:
         cur = conn.cursor()
         cur.execute("SELECT id FROM dbo.USERS WHERE username = ?", (username,))
@@ -27,14 +27,14 @@ def create_user(username, fullname, email, password_hash, administrator, tk_no=N
             if cur.fetchone():
                 return False, f"Ticket Number '{tk_no}' already exists"
         cur.execute(
-            "INSERT INTO dbo.USERS (username, fullname, email, password, administrator, tk_no) VALUES (?, ?, ?, ?, ?, ?)",
-            (username, fullname, email, password_hash, administrator, tk_no),
+            "INSERT INTO dbo.USERS (username, fullname, email, email_password, password, administrator, tk_no) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (username, fullname, email, email_password, password_hash, administrator, tk_no),
         )
         conn.commit()
     return True, f"User '{username}' created successfully"
 
 
-def update_user(user_id, username, fullname, email, administrator, tk_no=None):
+def update_user(user_id, username, fullname, email, administrator, tk_no=None, email_password=None):
     with get_connection() as conn:
         cur = conn.cursor()
         cur.execute("SELECT id FROM dbo.USERS WHERE username = ? AND id <> ?", (username, user_id))
@@ -45,8 +45,8 @@ def update_user(user_id, username, fullname, email, administrator, tk_no=None):
             if cur.fetchone():
                 return False, 400, f"Ticket Number '{tk_no}' already exists"
         cur.execute(
-            "UPDATE dbo.USERS SET username = ?, fullname = ?, email = ?, administrator = ?, tk_no = ? WHERE id = ?",
-            (username, fullname, email, administrator, tk_no, user_id),
+            "UPDATE dbo.USERS SET username = ?, fullname = ?, email = ?, email_password = ?, administrator = ?, tk_no = ? WHERE id = ?",
+            (username, fullname, email, email_password, administrator, tk_no, user_id),
         )
         if cur.rowcount == 0:
             return False, 404, "User not found"

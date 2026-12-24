@@ -150,6 +150,13 @@
                             <label for="newPassword">Password *</label>
                             <input type="password" id="newPassword" required />
                         </div>
+                        <div class="form-group" id="emailPasswordGroup" style="display:none;">
+                            <label for="newEmailPassword">Email Password</label>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <input type="password" id="newEmailPassword" style="flex:1;" />
+                                <button type="button" id="toggleUserEmailPw" class="btn-primary-red" style="padding:8px 10px; font-size:12px; cursor:pointer;" title="Show/Hide">&#128065;</button>
+                            </div>
+                        </div>
                     </div>
                     <div style="margin-bottom:14px;">
                         <label style="display:inline-flex; align-items:center; gap:6px; font-weight:600; color:#7f1d1d; cursor:pointer;">
@@ -159,6 +166,7 @@
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
                         <button type="submit" id="btnSubmitUser" class="btn-primary-red" style="cursor:pointer;">Create User</button>
+                        <button type="button" id="btnTestUserEmail" class="btn-primary-red" style="display:none; background:#573636; cursor:pointer;">Test Email</button>
                         <button type="button" id="btnCancelEdit" class="btn-primary-red" style="display:none; background:#573636; cursor:pointer;">Cancel</button>
                     </div>
                 </form>
@@ -264,6 +272,8 @@
             document.getElementById("formTitle").textContent = "Create New User";
             document.getElementById("btnSubmitUser").textContent = "Create User";
             document.getElementById("btnCancelEdit").style.display = "none";
+            document.getElementById("btnTestUserEmail").style.display = "none";
+            document.getElementById("emailPasswordGroup").style.display = "none";
             document.getElementById("resetPwSection").style.display = "none";
             document.getElementById("passwordGroup").style.display = "block";
             document.getElementById("newPassword").required = true;
@@ -278,11 +288,14 @@
             document.getElementById("newUsername").value = u.username || "";
             document.getElementById("newFullname").value = u.fullname || "";
             document.getElementById("newEmail").value = u.email || "";
+            document.getElementById("newEmailPassword").value = u.email_password || "";
             document.getElementById("ticketNumber").value = u.tk_no ?? "";
             document.getElementById("newAdmin").checked = Boolean(u.administrator);
             document.getElementById("passwordGroup").style.display = "none";
+            document.getElementById("emailPasswordGroup").style.display = "block";
             document.getElementById("newPassword").required = false;
             document.getElementById("btnSubmitUser").textContent = "Update User";
+            document.getElementById("btnTestUserEmail").style.display = "inline-block";
             document.getElementById("btnCancelEdit").style.display = "inline-block";
             document.getElementById("resetPwInput").value = "123456";
             document.getElementById("resetPwSection").style.display = "block";
@@ -341,6 +354,42 @@
             }
         });
 
+        document.getElementById("toggleUserEmailPw").addEventListener("click", () => {
+            const inp = document.getElementById("newEmailPassword");
+            inp.type = inp.type === "password" ? "text" : "password";
+        });
+
+        document.getElementById("btnTestUserEmail").addEventListener("click", async () => {
+            const btn = document.getElementById("btnTestUserEmail");
+            if (btn.disabled) return;
+            const email = document.getElementById("newEmail").value.trim();
+            const email_password = document.getElementById("newEmailPassword").value;
+            if (!email || !email_password) {
+                msgBox.textContent = "Please enter Email ID and Email Password to test.";
+                msgBox.className = "msg-box msg-err";
+                msgBox.style.display = "block";
+                return;
+            }
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+            msgBox.style.display = "none";
+            try {
+                const res = await fetch("/api/test-email", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, email_password }),
+                });
+                const data = await res.json();
+                msgBox.textContent = data.message || data.error;
+                msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                msgBox.style.display = "block";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        });
+
         const msgBox = document.getElementById("msgBox");
         document.getElementById("createUserForm").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -355,6 +404,7 @@
                     username: document.getElementById("newUsername").value.trim(),
                     fullname: document.getElementById("newFullname").value.trim(),
                     email: document.getElementById("newEmail").value.trim(),
+                    email_password: document.getElementById("newEmailPassword").value,
                     tk_no: document.getElementById("ticketNumber").value.trim(),
                     password: document.getElementById("newPassword").value,
                     administrator: document.getElementById("newAdmin").checked,
