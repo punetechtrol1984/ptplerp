@@ -60,6 +60,14 @@ def api_login():
     session["user"] = row[0]
     session["fullname"] = row[2] or row[0]
     session["administrator"] = bool(row[3])
+    try:
+        from dbconnect import get_connection
+        with get_connection() as conn:
+            cur = conn.cursor()
+            cur.execute("UPDATE dbo.AppStats SET stat_value = stat_value + 1 WHERE stat_key = 'total_logins'")
+            conn.commit()
+    except Exception:
+        pass
     session["must_change_password"] = (password == "123456")
     from user.queries.user_queries import get_user_smtp_and_fullname
     smtp_row = get_user_smtp_and_fullname(row[0])

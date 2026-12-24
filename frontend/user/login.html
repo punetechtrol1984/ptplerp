@@ -158,6 +158,7 @@
                     <input type="text" id="captcha" name="captcha" placeholder="Enter characters above" required />
                 </div>
                 <button type="submit" class="btn-login">Login</button>
+                <div id="loginCounter" style="text-align:right; margin-top:10px; font-size:12px; font-weight:600; color:#b91c1c;">Total Logins: —</div>
             </form>
         </div>
     </div>
@@ -171,6 +172,14 @@
         }
 
         document.getElementById("btnRefreshCaptcha").addEventListener("click", refreshCaptcha);
+
+        fetch("/api/login-count")
+            .then(r => r.json())
+            .then(d => {
+                const el = document.getElementById("loginCounter");
+                if (el && typeof d.count === "number") el.textContent = `Total Logins: ${d.count}`;
+            })
+            .catch(() => {});
 
         const loginBtn = document.querySelector('#loginForm button[type="submit"]');
         if (loginBtn) {

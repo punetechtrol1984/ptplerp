@@ -18,7 +18,7 @@ def require_login():
     # session.setdefault("user", "admin")
     # return None
     #----------------------------------------------------------
-    open_paths = {"/login", "/api/login", "/api/captcha", "/logout", "/api/db-status"}
+    open_paths = {"/login", "/api/login", "/api/captcha", "/logout", "/api/db-status", "/api/login-count"}
     if request.path in open_paths or request.path.endswith((".css", ".js", ".png", ".jpg", ".svg", ".ico")):
         return None
     if "user" not in session:
@@ -45,6 +45,19 @@ def db_status():
         return jsonify({"ok": True}), 200
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 503
+
+
+@app.route("/api/login-count", methods=["GET"])
+def login_count():
+    try:
+        from dbconnect import get_connection
+        with get_connection() as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT stat_value FROM dbo.AppStats WHERE stat_key = 'total_logins'")
+            row = cur.fetchone()
+            return jsonify({"count": int(row[0]) if row else 0})
+    except Exception:
+        return jsonify({"count": 0})
 
 
 app.register_blueprint(auth_bp)
