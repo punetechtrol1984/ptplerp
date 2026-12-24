@@ -17,14 +17,36 @@ def _parse_emails(raw):
     return [e.strip() for e in re.split(r"[\s,;]+", raw.strip()) if e.strip()]
 
 
+def _get_smtp_config_for_domain(domain):
+    try:
+        from dbconnect import get_connection
+        with get_connection() as conn:
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT SmtpServer, SmtpPort, SSL FROM dbo.EmailConfig WHERE LOWER(Domain) = LOWER(?)",
+                (domain,),
+            )
+            row = cur.fetchone()
+            if row:
+                return row[0], int(row[1]), bool(int(row[2]))
+    except Exception:
+        pass
+    return None
+
+
 def _send_via_smtp(sender_email, sender_pw, to_list, cc_list, subject, body_text, pdf_bytes):
     domain = sender_email.split("@")[-1].lower()
-    smtp_host = os.environ.get("SMTP_HOST") or (
-        "smtp.office365.com"
-        if any(k in domain for k in ("punetechtrol", "outlook", "hotmail", "office365"))
-        else "smtp.gmail.com"
-    )
-    smtp_port = int(os.environ.get("SMTP_PORT", 587))
+    cfg = _get_smtp_config_for_domain(domain)
+    if cfg:
+        smtp_host, smtp_port, use_ssl = cfg
+    else:
+        smtp_host = os.environ.get("SMTP_HOST") or (
+            "smtp.office365.com"
+            if any(k in domain for k in ("punetechtrol", "outlook", "hotmail", "office365"))
+            else "smtp.gmail.com"
+        )
+        smtp_port = int(os.environ.get("SMTP_PORT", 587))
+        use_ssl = False
 
     msg = MIMEMultipart("mixed")
     msg["From"] = sender_email
@@ -41,6 +63,20 @@ def _send_via_smtp(sender_email, sender_pw, to_list, cc_list, subject, body_text
     msg.attach(pdf_part)
 
     all_recipients = to_list + cc_list
+    if cfg:
+        try:
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+                if use_ssl:
+                    server.ehlo()
+                    server.starttls()
+                    server.ehlo()
+                server.login(sender_email, sender_pw)
+                server.sendmail(sender_email, all_recipients, msg.as_string())
+        except smtplib.SMTPServerDisconnected:
+            with smtplib.SMTP_SSL(smtp_host, 465, timeout=15) as server:
+                server.login(sender_email, sender_pw)
+                server.sendmail(sender_email, all_recipients, msg.as_string())
+        return
     try:
         with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
             server.ehlo()

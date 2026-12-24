@@ -2,11 +2,15 @@ import os
 from argon2 import PasswordHasher
 from flask import Blueprint, jsonify, redirect, request, send_from_directory, session, url_for
 from admin.queries.admin_queries import (
+    create_email_config,
     create_user,
+    delete_email_config,
     delete_user,
     is_user_admin,
     list_all_users,
+    list_email_configs,
     reset_user_password,
+    update_email_config,
     update_user,
 )
 from user.queries.checklist_queries import row_to_dict
@@ -92,4 +96,62 @@ def api_delete_user(user_id):
     if not is_user_admin(session.get("user")):
         return jsonify({"error": "Admin access required"}), 403
     ok, code, msg = delete_user(user_id, session.get("user"))
+    return jsonify({"message" if ok else "error": msg}), code
+
+
+@admin_bp.route("/email-config")
+def email_config_page():
+    if not is_user_admin(session.get("user")):
+        return redirect(url_for("profile.home"))
+    return send_from_directory(FRONTEND_ADMIN_DIR, "email_config.html")
+
+
+@admin_bp.route("/api/email-configs", methods=["GET"])
+def api_list_email_configs():
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    return jsonify(list_email_configs(row_to_dict))
+
+
+@admin_bp.route("/api/email-configs", methods=["POST"])
+def api_create_email_config():
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json(force=True) or {}
+    domain = (data.get("domain") or "").strip().lower()
+    smtp_server = (data.get("smtp_server") or "").strip()
+    try:
+        smtp_port = int(data.get("smtp_port"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "SMTP Port must be a valid number"}), 400
+    ssl = 1 if data.get("ssl") else 0
+    if not domain or not smtp_server:
+        return jsonify({"error": "Domain and SMTP Server are required"}), 400
+    ok, msg = create_email_config(domain, smtp_server, smtp_port, ssl)
+    return jsonify({"message" if ok else "error": msg}), 201 if ok else 400
+
+
+@admin_bp.route("/api/email-configs/<int:conf_id>", methods=["PUT"])
+def api_update_email_config(conf_id):
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json(force=True) or {}
+    domain = (data.get("domain") or "").strip().lower()
+    smtp_server = (data.get("smtp_server") or "").strip()
+    try:
+        smtp_port = int(data.get("smtp_port"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "SMTP Port must be a valid number"}), 400
+    ssl = 1 if data.get("ssl") else 0
+    if not domain or not smtp_server:
+        return jsonify({"error": "Domain and SMTP Server are required"}), 400
+    ok, code, msg = update_email_config(conf_id, domain, smtp_server, smtp_port, ssl)
+    return jsonify({"message" if ok else "error": msg}), code
+
+
+@admin_bp.route("/api/email-configs/<int:conf_id>", methods=["DELETE"])
+def api_delete_email_config(conf_id):
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    ok, code, msg = delete_email_config(conf_id)
     return jsonify({"message" if ok else "error": msg}), code

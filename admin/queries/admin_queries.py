@@ -76,3 +76,55 @@ def delete_user(user_id, current_username):
         cur.execute("DELETE FROM dbo.USERS WHERE id = ?", (user_id,))
         conn.commit()
     return True, 200, f"User '{row[0]}' deleted successfully"
+
+
+def list_email_configs(row_to_dict):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT EmailConfID, Domain, SmtpServer, SmtpPort, SSL FROM dbo.EmailConfig ORDER BY EmailConfID")
+        return [row_to_dict(cur, r) for r in cur.fetchall()]
+
+
+def create_email_config(domain, smtp_server, smtp_port, ssl):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT EmailConfID FROM dbo.EmailConfig WHERE LOWER(Domain) = LOWER(?)", (domain,))
+        if cur.fetchone():
+            return False, f"Domain '{domain}' already exists"
+        cur.execute("SELECT ISNULL(MAX(EmailConfID), 0) + 1 FROM dbo.EmailConfig")
+        next_id = int(cur.fetchone()[0])
+        cur.execute(
+            "INSERT INTO dbo.EmailConfig (EmailConfID, Domain, SmtpServer, SmtpPort, SSL) VALUES (?, ?, ?, ?, ?)",
+            (next_id, domain, smtp_server, smtp_port, ssl),
+        )
+        conn.commit()
+    return True, f"Email config for '{domain}' created successfully"
+
+
+def update_email_config(conf_id, domain, smtp_server, smtp_port, ssl):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT EmailConfID FROM dbo.EmailConfig WHERE LOWER(Domain) = LOWER(?) AND EmailConfID <> ?",
+            (domain, conf_id),
+        )
+        if cur.fetchone():
+            return False, 400, f"Domain '{domain}' already exists"
+        cur.execute(
+            "UPDATE dbo.EmailConfig SET Domain = ?, SmtpServer = ?, SmtpPort = ?, SSL = ? WHERE EmailConfID = ?",
+            (domain, smtp_server, smtp_port, ssl, conf_id),
+        )
+        if cur.rowcount == 0:
+            return False, 404, "Email config not found"
+        conn.commit()
+    return True, 200, f"Email config for '{domain}' updated successfully"
+
+
+def delete_email_config(conf_id):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM dbo.EmailConfig WHERE EmailConfID = ?", (conf_id,))
+        if cur.rowcount == 0:
+            return False, 404, "Email config not found"
+        conn.commit()
+    return True, 200, "Email config deleted successfully"
