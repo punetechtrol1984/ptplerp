@@ -1,3 +1,4 @@
+import html
 import os
 import re
 import smtplib
@@ -56,7 +57,8 @@ def _send_via_smtp(sender_email, sender_pw, to_list, cc_list, subject, body_text
     msg["Subject"] = subject
 
     if body_text:
-        msg.attach(MIMEText(body_text, "plain"))
+        html_body = html.escape(body_text).replace("\n", "<br>")
+        msg.attach(MIMEText(f'<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;">{html_body}</div>', "html"))
 
     pdf_part = MIMEApplication(pdf_bytes, _subtype="pdf")
     pdf_part.add_header("Content-Disposition", "attachment", filename="checklist.pdf")
