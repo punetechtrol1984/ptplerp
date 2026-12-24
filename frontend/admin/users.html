@@ -318,6 +318,7 @@
                 msgBox.textContent = data.message || data.error;
                 msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
                 msgBox.style.display = "block";
+                setTimeout(() => { msgBox.style.display = "none"; }, 4000);
                 if (data.debug) {
                     const d = data.debug;
                     document.getElementById("testEmailDebug").textContent =
@@ -355,6 +356,7 @@
                 msgBox.textContent = data.message || data.error;
                 msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
                 msgBox.style.display = "block";
+                setTimeout(() => { msgBox.style.display = "none"; }, 4000);
                 if (data.debug) {
                     const d = data.debug;
                     document.getElementById("testEmailDebug").textContent =
@@ -396,6 +398,7 @@
                 msgBox.textContent = data.message || data.error;
                 msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
                 msgBox.style.display = "block";
+                setTimeout(() => { msgBox.style.display = "none"; }, 4000);
                 if (data.debug) {
                     const d = data.debug;
                     document.getElementById("testEmailDebug").textContent =
@@ -437,6 +440,7 @@
                 msgBox.textContent = data.message || data.error;
                 msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
                 msgBox.style.display = "block";
+                setTimeout(() => { msgBox.style.display = "none"; }, 4000);
                 if (data.debug) {
                     const d = data.debug;
                     document.getElementById("testEmailDebug").textContent =

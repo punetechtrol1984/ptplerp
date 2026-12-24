@@ -169,9 +169,9 @@ def api_test_email():
             "ssl": use_ssl,
             "to": sender_email,
             "cc": "-",
-            "body": "PTPL TEST EMAIL",
+            "body": "PTPL-ERP TEST EMAIL",
         }
-        _send_via_smtp(sender_email, sender_pw, [sender_email], [], "PTPL TEST EMAIL", "PTPL TEST EMAIL", None)
+        _send_via_smtp(sender_email, sender_pw, [sender_email], [], "PTPL-ERP TEST EMAIL", "PTPL-ERP TEST EMAIL", None)
         return jsonify({"message": f"Test email sent to {sender_email}", "debug": debug_info})
     except Exception as e:
         return jsonify({"error": f"SMTP Error: {str(e)}", "debug": debug_info}), 500
