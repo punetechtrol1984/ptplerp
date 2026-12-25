@@ -1,5 +1,5 @@
 import os
-from flask import Flask, jsonify, redirect, request, session, url_for
+from flask import Flask, jsonify, redirect, request, send_from_directory, session, url_for
 from admin.routes import admin_bp
 from services.email_service import email_bp
 from user.functionalities.auth_routes import auth_bp
@@ -32,6 +32,11 @@ def require_login():
         param = "change_password=1" if session.get("must_change_password") else "setup_smtp=1"
         return redirect(f"/profile?{param}")
     return None
+
+
+@app.route("/components/<path:filename>")
+def serve_component(filename):
+    return send_from_directory(os.path.join(BASE_DIR, "frontend", "components"), filename)
 
 
 @app.route("/api/db-status", methods=["GET"])

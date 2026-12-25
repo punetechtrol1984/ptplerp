@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CHECK LIST COVER NOTE</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <style>
@@ -38,42 +39,8 @@
 </head>
 
 <body>
-    <header class="toolbar no-print">
-        <div class="toolbar-left">
-            <button type="button" id="btnMenu" class="hamburger-btn" aria-label="Menu">&#9776;</button>
-            <a href="/" class="brand" style="text-decoration:none; color:#ffffff;">PTPL Checklist</a>
-            <span id="recordBadge" class="badge">New Record</span>
-        </div>
-        <div class="topbar-right" style="position: relative;">
-            <button type="button" class="badge" id="userBadge" style="cursor:pointer; font-weight:600; display:inline-flex; align-items:center; gap:6px;"><img id="userBadgePhoto" src="/api/profile/photo" alt="" onerror="this.style.display='none'" style="width:20px; height:20px; border-radius:50%; object-fit:cover;" /><span id="userBadgeText">—</span></button>
-            <div id="userMenu"
-                style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #fca5a5; border-radius:8px; min-width:140px; box-shadow:0 6px 18px rgba(127,29,29,0.15); z-index:300; overflow:hidden;">
-                <a href="/profile"
-                    style="display:block; padding:10px 14px; color:#261414; text-decoration:none; font-size:13.5px; font-weight:600; border-bottom:1px solid #fee2e2;">Profile</a>
-                <a href="/logout"
-                    style="display:block; padding:10px 14px; color:#b91c1c; text-decoration:none; font-size:13.5px; font-weight:600;">Log
-                    Out</a>
-            </div>
-        </div>
-    </header>
-
-    <div id="navBackdrop" class="nav-backdrop no-print"></div>
-    <nav id="navDrawer" class="nav-drawer no-print">
-        <div class="nav-drawer-header">
-            <span>Menu</span>
-            <button type="button" id="btnCloseNav" class="btn-close">&times;</button>
-        </div>
-        <a href="/" class="nav-link">Home</a>
-        <div class="nav-section">Entries</div>
-        <div class="nav-section nav-dept">Sales</div>
-        <a href="/checklist_Entry" class="nav-link nav-sub-2 active">PO Checklist Entry</a>
-        <a href="/checklist_List" class="nav-link nav-sub-2">PO Checklist List</a>
-        <div class="nav-section admin-only" style="display:none; border-top:1px solid #fee2e2; margin-top:8px;">System
-        </div>
-        <div class="nav-section nav-dept admin-only" style="display:none;">Administrator</div>
-        <a href="/user" class="nav-link nav-sub-2 admin-only" style="display:none;">Users</a>
-        <a href="/email-config" class="nav-link nav-sub-2 admin-only" style="display:none;">Email Config</a>
-    </nav>
+    <div id="topbar-placeholder" data-title="PTPL Checklist"></div>
+    <div id="sidebar-placeholder"></div>
 
     <div id="toast" class="toast no-print"></div>
 
@@ -125,12 +92,6 @@
                     <td>
                         <select name="sales_unit">
                             <option value="">-- Select Sales Unit --</option>
-                            <option value="OEM">OEM</option>
-                            <option value="MRO">MRO</option>
-                            <option value="EPC">EPC</option>
-                            <option value="CP">CP</option>
-                            <option value="EXPORT">EXPORT</option>
-
                         </select>
                     </td>
 
@@ -549,49 +510,7 @@
         </form>
     </main>
 
-    <!-- Email Modal -->
-    <div id="emailModal" class="modal no-print" style="display:none;">
-        <div class="modal-content" style="max-width: 680px; width: 92%;">
-            <div class="modal-header">
-                <h2>Send Checklist via Email</h2>
-                <button type="button" id="btnCloseEmailModal" class="btn-close">&times;</button>
-            </div>
-            <div class="modal-body" style="padding: 20px;">
-                <form id="emailForm" autocomplete="off">
-                    <div id="emailModalStatus"
-                        style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:4px; font-size:13px; font-weight:600;">
-                    </div>
-                    <div style="margin-bottom: 12px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Receiver Email ID(s)
-                            (optional)</label>
-                        <input type="text" id="emailTo" autocomplete="off"
-                            placeholder="Separate multiple emails with comma or space (leave blank to save only)"
-                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
-                    </div>
-                    <div style="margin-bottom: 12px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">CC Email ID(s)
-                            (optional)</label>
-                        <input type="text" id="emailCc" autocomplete="off"
-                            placeholder="Optional CC emails separated by comma or space"
-                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
-                    </div>
-                    <div style="margin-bottom: 12px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Subject</label>
-                        <input type="text" id="emailSubject" autocomplete="off" value="CHECK LIST COVER NOTE" required
-                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
-                    </div>
-                    <div style="margin-bottom: 14px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Body</label>
-                        <textarea id="emailBody" rows="6" placeholder="Optional message..."
-                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;"></textarea>
-                    </div>
-                    <button type="submit" id="btnSendEmail" class="btn btn-primary"
-                        style="width:100%; padding:10px; font-size:15px;">Send
-                        Email</button>
-                </form>
-            </div>
-        </div>
-    </div>
+    <div id="email-modal-placeholder"></div>
 
     <!-- Saved Checklists Modal -->
     <div id="listModal" class="modal no-print" style="display:none;">
@@ -644,15 +563,26 @@
         document.getElementById("discountVal").addEventListener("input", updatePricing);
 
         async function loadIndustryTypes() {
-            const res = await fetch("/api/industry-types");
-            const list = await res.json();
-            const sel = document.getElementById("industryTypeSelect");
-            list.forEach(item => {
-                const opt = document.createElement("option");
-                opt.value = item;
-                opt.textContent = item;
-                sel.appendChild(opt);
-            });
+            const res = await fetch("/api/selection-options");
+            const data = await res.json();
+            const indSel = document.getElementById("industryType") || document.querySelector('select[name="industry_type"]');
+            if (indSel) {
+                (data.industries || []).forEach(t => {
+                    const opt = document.createElement("option");
+                    opt.value = t;
+                    opt.textContent = t;
+                    indSel.appendChild(opt);
+                });
+            }
+            const suSel = document.querySelector('select[name="sales_unit"]');
+            if (suSel) {
+                (data.sales_units || []).forEach(u => {
+                    const opt = document.createElement("option");
+                    opt.value = u;
+                    opt.textContent = u;
+                    suSel.appendChild(opt);
+                });
+            }
         }
 
         const DOC_GROUPS = {
@@ -781,15 +711,6 @@
         }, 10000);
 
         let currentUsername = "";
-        const userBadge = document.getElementById("userBadge");
-        const userMenu = document.getElementById("userMenu");
-        userBadge.addEventListener("click", (e) => {
-            e.stopPropagation();
-            userMenu.style.display = userMenu.style.display === "block" ? "none" : "block";
-        });
-        document.addEventListener("click", () => {
-            userMenu.style.display = "none";
-        });
 
         const cachedUser = sessionStorage.getItem("ptpl_user");
         const userBadgeText = document.getElementById("userBadgeText");
@@ -914,6 +835,11 @@
         let isLatestRev = true;
         let isRevising = false;
 
+        function setRecordBadge(text) {
+            const el = document.getElementById("recordBadge");
+            if (el) el.textContent = text;
+        }
+
         function resetForm() {
             currentId = null;
             currentRevNo = 0;
@@ -924,7 +850,7 @@
             clearDraftCookie();
             setTodayDate();
             document.getElementById("preparedBy").value = currentUsername;
-            document.getElementById("recordBadge").textContent = "New Record";
+            setRecordBadge("New Record");
             document.getElementById("btnSave").textContent = "Save";
             document.getElementById("btnEdit").style.display = "none";
             document.getElementById("revBadge").style.display = "none";
@@ -979,7 +905,7 @@
                 isRevising = false;
                 document.getElementById("revBadge").style.display = "none";
                 clearDraftCookie();
-                document.getElementById("recordBadge").textContent = `ID #${currentId} (Rev ${currentRevNo})`;
+                setRecordBadge(`ID #${currentId} (Rev ${currentRevNo})`);
                 setFormReadOnly(true);
                 showToast(result.message || "Checklist saved!");
             } catch (err) {
@@ -993,109 +919,16 @@
         document.getElementById("btnViewEmail").addEventListener("click", () => {
             const customer = document.getElementById("customerInput").value.trim();
             const poNo = document.getElementById("poNoInput").value.trim();
-            document.getElementById("emailSubject").value = `Checklist : ${customer}-${poNo}`;
-            document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${customer}\nPO No. : ${poNo}\nThanks and Regards,\n${currentUsername}.`;
-            emailModal.style.display = "flex";
-        });
-
-        const emailModal = document.getElementById("emailModal");
-        const emailModalStatus = document.getElementById("emailModalStatus");
-        function setEmailStatus(msg, type) {
-            if (!msg) {
-                emailModalStatus.style.display = "none";
-                emailModalStatus.textContent = "";
-                return;
-            }
-            emailModalStatus.style.display = "block";
-            emailModalStatus.textContent = msg;
-            if (type === "error") {
-                emailModalStatus.style.background = "#fee2e2";
-                emailModalStatus.style.color = "#991b1b";
-                emailModalStatus.style.border = "1px solid #fca5a5";
-            } else if (type === "success") {
-                emailModalStatus.style.background = "#dcfce7";
-                emailModalStatus.style.color = "#166534";
-                emailModalStatus.style.border = "1px solid #86efac";
-            } else {
-                emailModalStatus.style.background = "#fef3c7";
-                emailModalStatus.style.color = "#92400e";
-                emailModalStatus.style.border = "1px solid #fcd34d";
-            }
-        }
-        document.getElementById("btnCloseEmailModal").addEventListener("click", () => {
-            setEmailStatus("");
-            emailModal.style.display = "none";
-        });
-        document.getElementById("emailForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const sendBtn = document.getElementById("btnSendEmail");
-            if (sendBtn.disabled) return;
-            sendBtn.disabled = true;
-            const payload = getFormData();
-            const toEmail = document.getElementById("emailTo").value.trim();
-            const ccEmail = document.getElementById("emailCc").value.trim();
-            const wasNew = !currentId;
-
-            try {
-                let recordId = currentId;
-                let finalMsg = "";
-
-                if (!currentId) {
-                    sendBtn.textContent = "Submitting...";
-                    setEmailStatus("Saving PO Checklist...", "info");
-                    const dbRes = await fetch("/api/checklists", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload),
-                    });
-                    const dbResult = await dbRes.json();
-                    if (!dbRes.ok) throw new Error(dbResult.error || "Submit failed");
-                    currentId = dbResult.id;
-                    recordId = dbResult.id;
-                    document.getElementById("btnDownloadPdf").disabled = false;
-                    finalMsg = dbResult.message + " (draft cleared)";
-                }
-
-                if (toEmail) {
-                    sendBtn.textContent = "Sending Email...";
-                    setEmailStatus("Sending email, please wait...", "info");
-                    const emailRes = await fetch("/api/send-email", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            to: toEmail,
-                            cc: ccEmail,
-                            subject: document.getElementById("emailSubject").value,
-                            body: document.getElementById("emailBody").value,
-                            checklist: { ...payload, id: recordId },
-                        }),
-                    });
-                    const emailResult = await emailRes.json();
-                    if (!emailRes.ok) throw new Error(emailResult.error || "Email failed");
-                    finalMsg = finalMsg ? `${finalMsg} & ${emailResult.message}` : emailResult.message;
-                    setEmailStatus("Email sent successfully!", "success");
-                    await new Promise(r => setTimeout(r, 1200));
-                }
-
-                setEmailStatus("");
-                emailModal.style.display = "none";
-                document.getElementById("emailForm").reset();
-                document.getElementById("emailSubject").value = "CHECK LIST COVER NOTE";
-                if (wasNew) resetForm();
-                showToast(finalMsg || "Done");
-            } catch (err) {
-                setEmailStatus(err.message, "error");
-                showToast(err.message + " — Opening new checklist form.", true);
-                await new Promise(r => setTimeout(r, 1500));
-                setEmailStatus("");
-                emailModal.style.display = "none";
-                document.getElementById("emailForm").reset();
-                document.getElementById("emailSubject").value = "CHECK LIST COVER NOTE";
-                resetForm();
-            } finally {
-                sendBtn.disabled = false;
-                sendBtn.textContent = "Send Email";
-            }
+            window.openSharedEmailModal({
+                subject: `Checklist : ${customer}-${poNo}`,
+                body: `Dear sir/ Madam,
+Please find below PO Checklist :
+Customer name : ${customer}
+PO No. : ${poNo}
+Thanks and Regards,
+${currentUsername}.`,
+                getPayload: () => ({ ...getFormData(), id: currentId }),
+            });
         });
 
         const modal = document.getElementById("listModal");
@@ -1149,7 +982,7 @@
             document.getElementById("revBadge").style.display = "none";
             setFormData(data);
             setFormReadOnly(true);
-            document.getElementById("recordBadge").textContent = `ID #${id} (Rev ${currentRevNo})`;
+            setRecordBadge(`ID #${id} (Rev ${currentRevNo})`);
             modal.style.display = "none";
             showToast(`Loaded checklist #${id} (View Only)`);
         };
@@ -1243,13 +1076,7 @@
             document.getElementById("checklistDate").value = today;
         }
 
-        const navDrawer = document.getElementById("navDrawer");
-        const navBackdrop = document.getElementById("navBackdrop");
-        function openNav() { navDrawer.classList.add("open"); navBackdrop.classList.add("open"); }
-        function closeNav() { navDrawer.classList.remove("open"); navBackdrop.classList.remove("open"); }
-        document.getElementById("btnMenu").addEventListener("click", openNav);
-        document.getElementById("btnCloseNav").addEventListener("click", closeNav);
-        navBackdrop.addEventListener("click", closeNav);
+        
 
         document.querySelectorAll('input[type="number"]').forEach(inp => {
             inp.addEventListener("wheel", e => e.preventDefault(), { passive: false });
@@ -1281,7 +1108,7 @@
                         isRevising = false;
                         document.getElementById("revBadge").style.display = "none";
                         setFormData(row);
-                        document.getElementById("recordBadge").textContent = `ID #${row.id} (Rev ${currentRevNo})`;
+                        setRecordBadge(`ID #${row.id} (Rev ${currentRevNo})`);
                         setFormReadOnly(true);
                         return;
                     }
@@ -1296,6 +1123,8 @@
             }
         });
     </script>
+    <script src="/components/layout.js"></script>
+    <script src="/components/email_modal.js"></script>
 </body>
 
 </html>

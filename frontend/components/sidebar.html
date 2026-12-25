@@ -1,0 +1,28 @@
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+<nav class="sidebar-drawer" id="sidebarDrawer">
+    <div class="drawer-header">
+        <h3>Menu</h3>
+        <button type="button" id="btnCloseNav" class="drawer-close-btn" aria-label="Close Menu">&times;</button>
+    </div>
+    <div class="drawer-tabs">
+        <a href="/" class="nav-tab">Home</a>
+        <div class="nav-section-label">Entries</div>
+        <div class="nav-section-label nav-dept nav-toggle" data-target="salesItems" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <span>Sales</span><span class="nav-arrow">&#9662;</span>
+        </div>
+        <div id="salesItems">
+            <a href="/checklist_Entry" class="nav-tab sub-tab-2">PO Checklist Entry</a>
+            <a href="/checklist_List" class="nav-tab sub-tab-2">PO Checklist List</a>
+        </div>
+        <div class="nav-section-label admin-only" style="display:none; margin-top:auto; border-top:1px solid #fee2e2;">System</div>
+        <div class="nav-section-label nav-dept nav-toggle admin-only" data-target="adminItems" style="display:none; cursor:pointer; justify-content:space-between; align-items:center;">
+            <span>Administrator</span><span class="nav-arrow">&#9662;</span>
+        </div>
+        <div id="adminItems" class="admin-only" style="display:none;">
+            <a href="/user" class="nav-tab sub-tab-2 admin-only" style="display:none;">Users</a>
+            <a href="/email-config" class="nav-tab sub-tab-2 admin-only" style="display:none;">Email Config</a>
+            <a href="/selection-master" class="nav-tab sub-tab-2 admin-only" style="display:none;">Selection Master</a>
+        </div>
+    </div>
+</nav>

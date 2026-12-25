@@ -1,0 +1,26 @@
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle Menu">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+        </button>
+        <a href="/" class="topbar-brand" id="topbarBrand" style="text-decoration:none; color:#ffffff;">PTPL</a>
+    </div>
+    <div class="topbar-right" style="position: relative;">
+        <button type="button" class="user-badge" id="userBadge"
+            style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+            <img id="userBadgePhoto" src="/api/profile/photo" alt="" onerror="this.style.display='none'"
+                style="width:24px; height:24px; border-radius:50%; object-fit:cover;" />
+            <span id="userBadgeText">—</span>
+        </button>
+        <div id="userMenu"
+            style="display:none; position:absolute; right:0; top:42px; background:#fff; border:1px solid #fecaca; border-radius:8px; box-shadow:0 8px 20px rgba(0,0,0,0.12); min-width:150px; z-index:200; overflow:hidden;">
+            <a href="/profile"
+                style="display:block; padding:10px 14px; color:#7f1d1d; text-decoration:none; font-size:14px; border-bottom:1px solid #fee2e2;">User
+                Info</a>
+            <a href="/logout"
+                style="display:block; padding:10px 14px; color:#b91c1c; text-decoration:none; font-size:14px; font-weight:600;">Logout</a>
+        </div>
+    </div>
+</header>

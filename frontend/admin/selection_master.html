@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selection Master — PTPL</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #7f1d1d;
+            margin-bottom: 6px;
+        }
+        .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #fca5a5;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .msg-box {
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            display: none;
+        }
+        .msg-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .msg-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .cols-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+        }
+        .col-card {
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            background: #fff;
+            overflow: hidden;
+        }
+        .col-card h4 {
+            margin: 0;
+            padding: 10px 12px;
+            background: #fef2f2;
+            color: #7f1d1d;
+            font-size: 14px;
+            border-bottom: 1px solid #fecaca;
+        }
+        .col-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+        .col-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 12px;
+            border-bottom: 1px solid #fee2e2;
+            font-size: 13px;
+            gap: 8px;
+        }
+        .btn-del-item {
+            background: #991b1b;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 7px;
+            font-size: 12px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="topbar-placeholder" data-title="PTPL — Selection Master"></div>
+    <div id="sidebar-placeholder"></div>
+
+    <main class="dashboard-main">
+        <div class="content-container" style="max-width: 1060px;">
+            <div class="tab-content-card">
+                <h3>Add Values by Column</h3>
+                <div id="msgBox" class="msg-box"></div>
+                <form id="colForm" autocomplete="off">
+                    <div class="form-group" style="margin-bottom:12px; max-width:280px;">
+                        <label for="colSelect">Column *</label>
+                        <select id="colSelect">
+                            <option value="Industry">Industry</option>
+                            <option value="SalesUnit">Sales Unit</option>
+                            <option value="SalesBranch">Sales Branch</option>
+                            <option value="Equipment">Equipment</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label for="valuesInput">Values (one per line) *</label>
+                        <textarea id="valuesInput" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" id="btnAddValues" class="btn-primary-red" style="cursor:pointer;">Add Values</button>
+                </form>
+            </div>
+
+            <div class="tab-content-card">
+                <h3>Selection Master Columns</h3>
+                <div class="cols-grid" id="colsGrid"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/components/layout.js"></script>
+    <script>
+        const msgBox = document.getElementById("msgBox");
+
+        async function loadColumns() {
+            const res = await fetch("/api/selection-mst/columns");
+            if (!res.ok) return;
+            const data = await res.json();
+            const cols = Object.keys(data);
+            const sel = document.getElementById("colSelect");
+            const prev = sel.value;
+            sel.innerHTML = cols.map(c => `<option value="${c}">${c}</option>`).join("");
+            if (prev && cols.includes(prev)) sel.value = prev;
+
+            const grid = document.getElementById("colsGrid");
+            grid.innerHTML = "";
+            cols.forEach(col => {
+                const items = data[col] || [];
+                const card = document.createElement("div");
+                card.className = "col-card";
+                const ul = items.length
+                    ? items.map(v => `<li><span>${v}</span><button type="button" class="btn-del-item" onclick="delVal('${col}', '${v.replace(/'/g, "\\'")}', this)">&times;</button></li>`).join("")
+                    : '<li style="color:#6b7280;">No values</li>';
+                card.innerHTML = `<h4>${col} (${items.length})</h4><ul class="col-list">${ul}</ul>`;
+                grid.appendChild(card);
+            });
+        }
+
+        window.delVal = async function (column, value, btn) {
+            if (btn && btn.disabled) return;
+            if (!confirm(`Remove "${value}" from ${column}?`)) return;
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch("/api/selection-mst/columns", {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ column, value }),
+                });
+                const data = await res.json();
+                msgBox.textContent = data.message || data.error;
+                msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                msgBox.style.display = "block";
+                setTimeout(() => { msgBox.style.display = "none"; }, 4000);
+                if (res.ok) loadColumns();
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
+
+        document.getElementById("colForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("btnAddValues");
+            if (btn.disabled) return;
+            const column = document.getElementById("colSelect").value;
+            const values = document.getElementById("valuesInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            if (!values.length) return;
+            btn.disabled = true;
+            btn.textContent = "Adding...";
+            msgBox.style.display = "none";
+            try {
+                const res = await fetch("/api/selection-mst/columns", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ column, values }),
+                });
+                const data = await res.json();
+                msgBox.textContent = data.message || data.error;
+                msgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                msgBox.style.display = "block";
+                setTimeout(() => { msgBox.style.display = "none"; }, 4000);
+                if (res.ok) {
+                    document.getElementById("valuesInput").value = "";
+                    loadColumns();
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Add Values";
+            }
+        });
+
+        loadColumns();
+    </script>
+</body>
+
+</html>

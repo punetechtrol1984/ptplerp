@@ -157,48 +157,8 @@
         <div class="shape shape-3"></div>
     </div>
 
-    <header class="topbar">
-        <div class="topbar-left">
-            <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle Menu">
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-            </button>
-            <a href="/" class="topbar-brand" style="text-decoration:none; color:#ffffff;">PTPL PO Checklist List</a>
-        </div>
-        <div class="topbar-right" style="position: relative;">
-            <button type="button" class="user-badge" id="userBadge" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><img id="userBadgePhoto" src="/api/profile/photo" alt="" onerror="this.style.display='none'" style="width:24px; height:24px; border-radius:50%; object-fit:cover;" /><span id="userBadgeText">—</span></button>
-            <div id="userMenu"
-                style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #fca5a5; border-radius:8px; min-width:140px; box-shadow:0 6px 18px rgba(127,29,29,0.15); z-index:300; overflow:hidden;">
-                <a href="/profile"
-                    style="display:block; padding:10px 14px; color:#261414; text-decoration:none; font-size:13.5px; font-weight:600; border-bottom:1px solid #fee2e2;">Profile</a>
-                <a href="/logout"
-                    style="display:block; padding:10px 14px; color:#b91c1c; text-decoration:none; font-size:13.5px; font-weight:600;">Log
-                    Out</a>
-            </div>
-        </div>
-    </header>
-
-    <div class="drawer-overlay" id="drawerOverlay"></div>
-
-    <nav class="sidebar-drawer" id="sidebarDrawer">
-        <div class="drawer-header">
-            <h3>Menu</h3>
-            <button type="button" id="btnCloseNav" class="drawer-close-btn" aria-label="Close Menu">&times;</button>
-        </div>
-        <div class="drawer-tabs">
-            <a href="/" class="nav-tab">Home</a>
-            <div class="nav-section-label">Entries</div>
-            <div class="nav-section-label nav-dept">Sales</div>
-            <a href="/checklist_Entry" class="nav-tab sub-tab-2">PO Checklist Entry</a>
-            <a href="/checklist_List" class="nav-tab sub-tab-2 active">PO Checklist List</a>
-            <div class="nav-section-label admin-only"
-                style="display:none; border-top:1px solid #fee2e2; margin-top:8px;">System</div>
-            <div class="nav-section-label nav-dept admin-only" style="display:none;">Administrator</div>
-            <a href="/user" class="nav-tab sub-tab-2 admin-only" style="display:none;">Users</a>
-            <a href="/email-config" class="nav-tab sub-tab-2 admin-only" style="display:none;">Email Config</a>
-        </div>
-    </nav>
+    <div id="topbar-placeholder" data-title="PTPL — PO Checklist List"></div>
+    <div id="sidebar-placeholder"></div>
 
     <main class="dashboard-main">
         <div class="content-container" style="max-width: 1000px;">
@@ -283,47 +243,7 @@
         </div>
     </main>
 
-    <div id="emailModal" class="view-modal">
-        <div class="view-modal-content" style="max-width: 680px; width: 92%;">
-            <div class="view-modal-header">
-                <h3 style="margin:0; font-size:16px;">Send Checklist via Email</h3>
-                <button type="button" id="btnCloseEmail"
-                    style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
-            </div>
-            <div class="view-modal-body" style="padding: 20px;">
-                <form id="emailForm" autocomplete="off">
-                    <div id="emailModalStatus"
-                        style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:4px; font-size:13px; font-weight:600;">
-                    </div>
-                    <div style="margin-bottom: 12px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Receiver Email ID(s)</label>
-                        <input type="text" id="emailTo" autocomplete="off" required
-                            placeholder="Separate multiple emails with comma or space"
-                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
-                    </div>
-                    <div style="margin-bottom: 12px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">CC Email ID(s)
-                            (optional)</label>
-                        <input type="text" id="emailCc" autocomplete="off"
-                            placeholder="Optional CC emails separated by comma or space"
-                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
-                    </div>
-                    <div style="margin-bottom: 12px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Subject</label>
-                        <input type="text" id="emailSubject" autocomplete="off" value="CHECK LIST COVER NOTE" required
-                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;" />
-                    </div>
-                    <div style="margin-bottom: 14px;">
-                        <label style="display:block; font-weight:600; margin-bottom:4px;">Body</label>
-                        <textarea id="emailBody" rows="6" placeholder="Optional message..."
-                            style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px;"></textarea>
-                    </div>
-                    <button type="submit" id="btnSendEmail" class="btn-view"
-                        style="width:100%; padding:10px; font-size:15px;">Send Email</button>
-                </form>
-            </div>
-        </div>
-    </div>
+    <div id="email-modal-placeholder"></div>
 
     <div id="viewModal" class="view-modal">
         <div class="view-modal-content">
@@ -339,22 +259,6 @@
     </div>
 
     <script>
-        const hamburgerBtn = document.getElementById("hamburgerBtn");
-        const sidebarDrawer = document.getElementById("sidebarDrawer");
-        const drawerOverlay = document.getElementById("drawerOverlay");
-        hamburgerBtn.addEventListener("click", () => {
-            sidebarDrawer.classList.add("open");
-            drawerOverlay.classList.add("open");
-        });
-        drawerOverlay.addEventListener("click", () => {
-            sidebarDrawer.classList.remove("open");
-            drawerOverlay.classList.remove("open");
-        });
-        document.getElementById("btnCloseNav").addEventListener("click", () => {
-            sidebarDrawer.classList.remove("open");
-            drawerOverlay.classList.remove("open");
-        });
-
         let allRows = [];
         let isAdmin = false;
 
@@ -421,92 +325,36 @@
         };
 
         let selectedChecklist = null;
-        const emailModal = document.getElementById("emailModal");
-
         window.openEmailModal = async function (id, btn) {
             if (btn && btn.disabled) return;
             const origText = btn ? btn.textContent : "Email";
-            if (btn) {
-                btn.disabled = true;
-                btn.textContent = "Loading...";
-            }
+            if (btn) { btn.disabled = true; btn.textContent = "Loading..."; }
             try {
                 const res = await fetch(`/api/checklists/${id}`);
                 if (!res.ok) return alert("Failed to load checklist");
                 selectedChecklist = await res.json();
-                document.getElementById("emailSubject").value = `Checklist : ${selectedChecklist.customer || ""}-${selectedChecklist.po_no || ""}`;
-                document.getElementById("emailBody").value = `Dear sir/ Madam,\nPlease find below PO Checklist :\nCustomer name : ${selectedChecklist.customer || ""}\nPO No. : ${selectedChecklist.po_no || ""}\nThanks and Regards,\n${currentFullname || userBadge.textContent}.`;
-                emailModal.style.display = "flex";
+                window.openSharedEmailModal({
+                    subject: `Checklist : ${selectedChecklist.customer || ""}-${selectedChecklist.po_no || ""}`,
+                    body: `Dear sir/ Madam,
+Please find below PO Checklist :
+Customer name : ${selectedChecklist.customer || ""}
+PO No. : ${selectedChecklist.po_no || ""}
+Thanks and Regards,
+${currentFullname || ""}.`,
+                    getPayload: () => selectedChecklist,
+                });
             } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.textContent = origText;
-                }
+                if (btn) { btn.disabled = false; btn.textContent = origText; }
             }
         };
-
-        document.getElementById("btnCloseEmail").addEventListener("click", () => {
-            emailModal.style.display = "none";
-        });
-
-        document.getElementById("emailForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById("btnSendEmail");
-            const statusEl = document.getElementById("emailModalStatus");
-            btn.disabled = true;
-            btn.textContent = "Sending...";
-            statusEl.style.display = "block";
-            statusEl.style.background = "#fef3c7";
-            statusEl.style.color = "#92400e";
-            statusEl.style.border = "1px solid #fcd34d";
-            statusEl.textContent = "Sending email, please wait...";
-            try {
-                const res = await fetch("/api/send-email", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        to: document.getElementById("emailTo").value.trim(),
-                        cc: document.getElementById("emailCc").value.trim(),
-                        subject: document.getElementById("emailSubject").value,
-                        body: document.getElementById("emailBody").value,
-                        checklist: selectedChecklist,
-                    }),
-                });
-                const result = await res.json();
-                if (!res.ok) throw new Error(result.error || "Failed to send email");
-                emailModal.style.display = "none";
-                document.getElementById("emailForm").reset();
-                document.getElementById("emailSubject").value = "CHECK LIST COVER NOTE";
-                alert(result.message);
-            } catch (err) {
-                alert(err.message);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = "Send Email";
-            }
-        });
 
         document.getElementById("btnCloseView").addEventListener("click", () => {
             document.getElementById("viewModal").style.display = "none";
         });
 
-        const userBadge = document.getElementById("userBadge");
-        const userMenu = document.getElementById("userMenu");
-        userBadge.addEventListener("click", (e) => {
-            e.stopPropagation();
-            userMenu.style.display = userMenu.style.display === "block" ? "none" : "block";
-        });
-        document.addEventListener("click", () => {
-            userMenu.style.display = "none";
-        });
-        const cachedUser = sessionStorage.getItem("ptpl_user");
-        const userBadgeText = document.getElementById("userBadgeText");
-        if (cachedUser && userBadgeText) userBadgeText.textContent = cachedUser;
-
         let currentFullname = "";
         fetch("/api/me").then(r => r.json()).then(d => {
             if (d.username) {
-                if (userBadgeText) userBadgeText.textContent = d.username;
                 currentFullname = d.fullname || d.username;
                 sessionStorage.setItem("ptpl_user", d.username);
             }
@@ -645,6 +493,8 @@
         });
         loadChecklistsByDate(1);
     </script>
+    <script src="/components/layout.js"></script>
+    <script src="/components/email_modal.js"></script>
 </body>
 
 </html>

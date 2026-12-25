@@ -33,7 +33,15 @@ def build_bw_checklist_html(d):
     r2_col2_docs = doc_lines("docs_from_factory", ["COC", "IBR"])
     r2_col2 = f"No. of copies of Manuals: {v('doc_manuals_copies')}" + (f"<br>{r2_col2_docs}" if r2_col2_docs != "&nbsp;" else "")
 
-    now_str = datetime.now(IST).strftime("%d-%m-%Y %I:%M %p")
+    created_at_val = d.get("created_at")
+    if created_at_val:
+        try:
+            dt = datetime.fromisoformat(str(created_at_val).replace("Z", "+00:00"))
+            now_str = dt.strftime("%d-%m-%Y %I:%M %p")
+        except Exception:
+            now_str = datetime.now(IST).strftime("%d-%m-%Y %I:%M %p")
+    else:
+        now_str = datetime.now(IST).strftime("%d-%m-%Y %I:%M %p")
     po_id = d.get("DocNo") or d.get("id") or ""
     rev_no = int(float(d.get("RevNo"))) if d.get("RevNo") is not None else 0
     po_id_text = f"SR NO : {po_id} &nbsp; RevNo: {rev_no}" if po_id else f"RevNo: {rev_no}"

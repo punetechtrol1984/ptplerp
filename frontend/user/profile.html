@@ -10,6 +10,7 @@
         .form-group {
             margin-bottom: 14px;
         }
+
         .form-group label {
             display: block;
             font-size: 13px;
@@ -17,6 +18,7 @@
             color: #7f1d1d;
             margin-bottom: 5px;
         }
+
         .form-group input {
             width: 100%;
             max-width: 360px;
@@ -26,10 +28,12 @@
             font-size: 14px;
             outline: none;
         }
+
         .form-group input:focus {
             border-color: #b91c1c;
             background: #fef2f2;
         }
+
         .msg-box {
             padding: 9px 12px;
             border-radius: 6px;
@@ -38,11 +42,13 @@
             display: none;
             max-width: 360px;
         }
+
         .msg-ok {
             background: #dcfce7;
             color: #166534;
             border: 1px solid #86efac;
         }
+
         .msg-err {
             background: #fee2e2;
             color: #b91c1c;
@@ -58,58 +64,29 @@
         <div class="shape shape-3"></div>
     </div>
 
-    <header class="topbar">
-        <div class="topbar-left">
-            <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle Menu">
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-            </button>
-            <a href="/" class="topbar-brand" style="text-decoration:none; color:#ffffff;">PTPL</a>
-        </div>
-        <div class="topbar-right" style="position: relative;">
-            <button type="button" class="user-badge" id="userBadge" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-                <img id="userBadgePhoto" src="/api/profile/photo" alt="" onerror="this.style.display='none'" style="width:24px; height:24px; border-radius:50%; object-fit:cover;" />
-                <span id="userBadgeText">—</span>
-            </button>
-            <div id="userMenu" style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #fca5a5; border-radius:8px; min-width:140px; box-shadow:0 6px 18px rgba(127,29,29,0.15); z-index:300; overflow:hidden;">
-                <a href="/profile" style="display:block; padding:10px 14px; color:#261414; text-decoration:none; font-size:13.5px; font-weight:600; border-bottom:1px solid #fee2e2;">Profile</a>
-                <a href="/logout" style="display:block; padding:10px 14px; color:#b91c1c; text-decoration:none; font-size:13.5px; font-weight:600;">Log Out</a>
-            </div>
-        </div>
-    </header>
-
-    <div class="drawer-overlay" id="drawerOverlay"></div>
-
-    <nav class="sidebar-drawer" id="sidebarDrawer">
-        <div class="drawer-header">
-            <h3>Menu</h3>
-            <button type="button" id="btnCloseNav" class="drawer-close-btn" aria-label="Close Menu">&times;</button>
-        </div>
-        <div class="drawer-tabs">
-            <a href="/" class="nav-tab">Home</a>
-            <div class="nav-section-label">Entries</div>
-            <div class="nav-section-label nav-dept">Sales</div>
-            <a href="/checklist_Entry" class="nav-tab sub-tab-2">PO Checklist Entry</a>
-            <a href="/checklist_List" class="nav-tab sub-tab-2">PO Checklist List</a>
-            <div class="nav-section-label admin-only" style="display:none; border-top:1px solid #fee2e2; margin-top:8px;">System</div>
-            <div class="nav-section-label nav-dept admin-only" style="display:none;">Administrator</div>
-            <a href="/user" class="nav-tab sub-tab-2 admin-only" style="display:none;">Users</a>
-            <a href="/email-config" class="nav-tab sub-tab-2 admin-only" style="display:none;">Email Config</a>
-        </div>
-    </nav>
+    <div id="topbar-placeholder" data-title="PTPL"></div>
+    <div id="sidebar-placeholder"></div>
 
     <main class="dashboard-main">
         <div class="content-container">
-            <div class="welcome-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+            <div class="welcome-card"
+                style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
                 <div>
                     <p class="welcome-label">User Info</p>
                     <h1 class="welcome-name" id="profileUsername">—</h1>
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin:6px 8px 6px 0;">
-                    <img id="profilePhoto" src="/api/profile/photo" alt="Profile" onerror="this.style.display='none'" style="width:96px; height:96px; border-radius:8px; object-fit:cover; border:2px solid #fca5a5;" />
+                    <img id="profilePhoto" src="/api/profile/photo" alt="Profile" onerror="this.style.display='none'"
+                        style="width:96px; height:96px; border-radius:8px; object-fit:cover; border:2px solid #fca5a5;" />
                     <input type="file" id="photoInput" accept="image/*" style="display:none;" />
-                    <button type="button" id="btnUploadPhoto" class="btn-primary-red" style="padding:6px 12px; font-size:12px; cursor:pointer;">Upload Photo</button>
+                    <input type="file" id="cameraInput" accept="image/*" capture="user" style="display:none;" />
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+                        <button type="button" id="btnUploadPhoto" class="btn-primary-red"
+                            style="padding:6px 10px; font-size:12px; cursor:pointer;">Upload Photo</button>
+                        <button type="button" id="btnTakePhoto" class="btn-primary-red"
+                            style="padding:6px 10px; font-size:12px; background:#573636; cursor:pointer;">Take
+                            Photo</button>
+                    </div>
                     <span id="photoMsg" style="font-size:12px; font-weight:600;"></span>
                 </div>
             </div>
@@ -120,18 +97,23 @@
                 <form id="smtpForm" autocomplete="off">
                     <div class="form-group">
                         <label for="email">Email ID</label>
-                        <input type="email" id="email" placeholder="Enter your email" readonly style="background:#fee2e2; color:#7f1d1d; cursor:not-allowed;" />
+                        <input type="email" id="email" placeholder="Enter your email" readonly
+                            style="background:#fee2e2; color:#7f1d1d; cursor:not-allowed;" />
                     </div>
                     <div class="form-group">
                         <label for="emailPassword">Email Password (for SMTP)</label>
                         <div style="display:flex; align-items:center; max-width:360px; gap:6px;">
-                            <input type="password" id="emailPassword" placeholder="Enter email / app password" style="flex:1;" />
-                            <button type="button" id="toggleEmailPw" title="Show/Hide Password" style="padding:8px 10px; border:1px solid #fca5a5; background:#fee2e2; color:#991b1b; border-radius:6px; cursor:pointer; font-size:14px;">&#128065;</button>
+                            <input type="password" id="emailPassword" placeholder="Enter email / app password"
+                                style="flex:1;" />
+                            <button type="button" id="toggleEmailPw" title="Show/Hide Password"
+                                style="padding:8px 10px; border:1px solid #fca5a5; background:#fee2e2; color:#991b1b; border-radius:6px; cursor:pointer; font-size:14px;">&#128065;</button>
                         </div>
                     </div>
                     <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                        <button type="submit" class="btn-primary-red" style="cursor:pointer;">Save Email Settings</button>
-                        <button type="button" id="btnTestEmail" class="btn-primary-red" style="cursor:pointer; background:#573636;">Test Email</button>
+                        <button type="submit" class="btn-primary-red" style="cursor:pointer;">Save Email
+                            Settings</button>
+                        <button type="button" id="btnTestEmail" class="btn-primary-red"
+                            style="cursor:pointer; background:#573636;">Test Email</button>
                     </div>
                 </form>
             </div>
@@ -158,43 +140,27 @@
         </div>
     </main>
 
+    <div id="cameraModal"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:999; align-items:center; justify-content:center;">
+        <div style="background:#fff; border-radius:10px; padding:16px; max-width:380px; width:92%; text-align:center;">
+            <h3 style="margin:0 0 10px; color:#7f1d1d;">Take Profile Photo</h3>
+            <video id="camVideo" autoplay playsinline style="width:100%; border-radius:8px; background:#000;"></video>
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">
+                <button type="button" id="btnCamCapture" class="btn-primary-red"
+                    style="padding:8px 14px; cursor:pointer;">Capture & Upload</button>
+                <button type="button" id="btnCamCancel" class="btn-primary-red"
+                    style="padding:8px 14px; background:#573636; cursor:pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        const hamburgerBtn = document.getElementById("hamburgerBtn");
-        const sidebarDrawer = document.getElementById("sidebarDrawer");
-        const drawerOverlay = document.getElementById("drawerOverlay");
-        hamburgerBtn.addEventListener("click", () => {
-            sidebarDrawer.classList.add("open");
-            drawerOverlay.classList.add("open");
-        });
-        drawerOverlay.addEventListener("click", () => {
-            sidebarDrawer.classList.remove("open");
-            drawerOverlay.classList.remove("open");
-        });
-        document.getElementById("btnCloseNav").addEventListener("click", () => {
-            sidebarDrawer.classList.remove("open");
-            drawerOverlay.classList.remove("open");
-        });
-
-        const userBadge = document.getElementById("userBadge");
-        const userMenu = document.getElementById("userMenu");
-        userBadge.addEventListener("click", (e) => {
-            e.stopPropagation();
-            userMenu.style.display = userMenu.style.display === "block" ? "none" : "block";
-        });
-        document.addEventListener("click", () => {
-            userMenu.style.display = "none";
-        });
-
-        const cachedUser = sessionStorage.getItem("ptpl_user");
-        const userBadgeText = document.getElementById("userBadgeText");
-        if (cachedUser && userBadgeText) userBadgeText.textContent = cachedUser;
-
         fetch("/api/me?include_smtp=1")
             .then(r => r.json())
             .then(d => {
                 if (d.username) {
                     document.getElementById("profileUsername").textContent = d.username;
-                    if (userBadgeText) userBadgeText.textContent = d.username;
+
                     sessionStorage.setItem("ptpl_user", d.username);
                 }
                 if (d.administrator) {
@@ -208,19 +174,85 @@
             const btn = document.getElementById("btnUploadPhoto");
             if (!btn.disabled) document.getElementById("photoInput").click();
         });
+        let camStream = null;
+        function stopCam() {
+            if (camStream) {
+                camStream.getTracks().forEach(t => t.stop());
+                camStream = null;
+            }
+            document.getElementById("cameraModal").style.display = "none";
+        }
 
-        document.getElementById("photoInput").addEventListener("change", async () => {
+        document.getElementById("btnTakePhoto").addEventListener("click", async () => {
+            const btn = document.getElementById("btnTakePhoto");
+            if (btn.disabled) return;
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                try {
+                    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+                    document.getElementById("camVideo").srcObject = camStream;
+                    document.getElementById("cameraModal").style.display = "flex";
+                    return;
+                } catch (_) { }
+            }
+            document.getElementById("cameraInput").click();
+        });
+
+        document.getElementById("btnCamCancel").addEventListener("click", stopCam);
+        document.getElementById("btnCamCapture").addEventListener("click", () => {
+            const video = document.getElementById("camVideo");
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth || 480;
+            canvas.height = video.videoHeight || 480;
+            canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+            stopCam();
+            canvas.toBlob(blob => {
+                if (blob) uploadPhotoFile(new File([blob], "camera.png", { type: "image/png" }), null);
+            }, "image/png");
+        });
+
+        function compressImage(file, maxSide = 600, quality = 0.82) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    let { width, height } = img;
+                    if (width > maxSide || height > maxSide) {
+                        if (width > height) {
+                            height = Math.round((height * maxSide) / width);
+                            width = maxSide;
+                        } else {
+                            width = Math.round((width * maxSide) / height);
+                            height = maxSide;
+                        }
+                    }
+                    const canvas = document.createElement("canvas");
+                    canvas.width = width;
+                    canvas.height = height;
+                    canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+                    canvas.toBlob(blob => {
+                        resolve(blob ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : file);
+                    }, "image/jpeg", quality);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+                img.src = url;
+            });
+        }
+
+        async function uploadPhotoFile(file, inputEl) {
             const btn = document.getElementById("btnUploadPhoto");
-            const fileInput = document.getElementById("photoInput");
+            const camBtn = document.getElementById("btnTakePhoto");
             const photoMsg = document.getElementById("photoMsg");
-            if (btn.disabled || !fileInput.files || !fileInput.files[0]) return;
+            if (btn.disabled || !file) return;
             const origText = btn.textContent;
             btn.disabled = true;
+            camBtn.disabled = true;
             btn.textContent = "Uploading...";
             photoMsg.textContent = "";
             try {
+                const compressed = await compressImage(file);
                 const fd = new FormData();
-                fd.append("photo", fileInput.files[0]);
+                fd.append("photo", compressed);
                 const res = await fetch("/api/profile/photo", { method: "POST", body: fd });
                 const data = await res.json();
                 photoMsg.style.color = res.ok ? "#166534" : "#991b1b";
@@ -235,12 +267,20 @@
                         badgeImg.src = "/api/profile/photo?t=" + Date.now();
                         badgeImg.style.display = "inline-block";
                     }
-                    fileInput.value = "";
+                    if (inputEl) inputEl.value = "";
                 }
             } finally {
                 btn.disabled = false;
+                camBtn.disabled = false;
                 btn.textContent = origText;
             }
+        }
+
+        document.getElementById("photoInput").addEventListener("change", (e) => {
+            if (e.target.files && e.target.files[0]) uploadPhotoFile(e.target.files[0], e.target);
+        });
+        document.getElementById("cameraInput").addEventListener("change", (e) => {
+            if (e.target.files && e.target.files[0]) uploadPhotoFile(e.target.files[0], e.target);
         });
 
         document.getElementById("toggleEmailPw").addEventListener("click", () => {
@@ -352,25 +392,25 @@
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get("change_password") === "1") {
             document.getElementById("btnTestEmail").addEventListener("click", async () => {
-            const btn = document.getElementById("btnTestEmail");
-            if (btn.disabled) return;
-            const origText = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = "Sending...";
-            smtpMsgBox.style.display = "none";
-            try {
-                const res = await fetch("/api/test-email", { method: "POST" });
-                const data = await res.json();
-                smtpMsgBox.textContent = data.message || data.error;
-                smtpMsgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
-                smtpMsgBox.style.display = "block";
-            } finally {
-                btn.disabled = false;
-                btn.textContent = origText;
-            }
-        });
+                const btn = document.getElementById("btnTestEmail");
+                if (btn.disabled) return;
+                const origText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = "Sending...";
+                smtpMsgBox.style.display = "none";
+                try {
+                    const res = await fetch("/api/test-email", { method: "POST" });
+                    const data = await res.json();
+                    smtpMsgBox.textContent = data.message || data.error;
+                    smtpMsgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                    smtpMsgBox.style.display = "block";
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            });
 
-        const msgBox = document.getElementById("msgBox");
+            const msgBox = document.getElementById("msgBox");
             if (msgBox) {
                 msgBox.textContent = "You are using the default password (123456). Please change your password now.";
                 msgBox.className = "msg-box error";
@@ -406,6 +446,7 @@
             if (smtpEmail) smtpEmail.focus();
         }
     </script>
+    <script src="/components/layout.js"></script>
 </body>
 
 </html>

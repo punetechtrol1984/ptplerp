@@ -128,3 +128,99 @@ def delete_email_config(conf_id):
             return False, 404, "Email config not found"
         conn.commit()
     return True, 200, "Email config deleted successfully"
+
+
+def list_selection_mst(row_to_dict):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT SelID, Industry, SalesUnit, SalesBranch, Equipment FROM dbo.SelectionMst ORDER BY SelID")
+        return [row_to_dict(cur, r) for r in cur.fetchall()]
+
+
+def create_selection_mst(industry, sales_unit, sales_branch, equipment):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute(
+            "INSERT INTO dbo.SelectionMst (Industry, SalesUnit, SalesBranch, Equipment) VALUES (?, ?, ?, ?)",
+            (industry, sales_unit, sales_branch, equipment),
+        )
+        conn.commit()
+    return True, "Selection Master entry added"
+
+
+def update_selection_mst(sel_id, industry, sales_unit, sales_branch, equipment):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute(
+            "UPDATE dbo.SelectionMst SET Industry = ?, SalesUnit = ?, SalesBranch = ?, Equipment = ? WHERE SelID = ?",
+            (industry, sales_unit, sales_branch, equipment, sel_id),
+        )
+        if cur.rowcount == 0:
+            return False, 404, "Entry not found"
+        conn.commit()
+    return True, 200, "Selection Master entry updated"
+
+
+def delete_selection_mst(sel_id):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM dbo.SelectionMst WHERE SelID = ?", (sel_id,))
+        if cur.rowcount == 0:
+            return False, 404, "Entry not found"
+        conn.commit()
+    return True, 200, "Selection Master entry deleted"
+
+
+def _get_selection_col_names(cur):
+    cur.execute(
+        "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
+        "WHERE TABLE_NAME = 'SelectionMst' AND COLUMN_NAME <> 'SelID' ORDER BY ORDINAL_POSITION"
+    )
+    return [r[0] for r in cur.fetchall()]
+
+
+def get_selection_columns():
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cols = _get_selection_col_names(cur)
+        result = {}
+        for col in cols:
+            cur.execute(
+                f"SELECT DISTINCT LTRIM(RTRIM([{col}])) FROM dbo.SelectionMst "
+                f"WHERE [{col}] IS NOT NULL AND LTRIM(RTRIM([{col}])) <> '' ORDER BY 1"
+            )
+            result[col] = [r[0] for r in cur.fetchall()]
+    return result
+
+
+def add_selection_column_values(col, values):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cols = _get_selection_col_names(cur)
+        if col not in cols:
+            return False, "Invalid column"
+        added = 0
+        for val in values:
+            v = val.strip()
+            if not v:
+                continue
+            cur.execute(f"SELECT 1 FROM dbo.SelectionMst WHERE LTRIM(RTRIM([{col}])) = ?", (v,))
+            if not cur.fetchone():
+                cur.execute(f"INSERT INTO dbo.SelectionMst ([{col}]) VALUES (?)", (v,))
+                added += 1
+        conn.commit()
+    return True, f"Added {added} value(s) to {col}"
+
+
+def delete_selection_column_value(col, value):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cols = _get_selection_col_names(cur)
+        if col not in cols:
+            return False, "Invalid column"
+        cur.execute(f"UPDATE dbo.SelectionMst SET [{col}] = NULL WHERE LTRIM(RTRIM([{col}])) = ?", (value,))
+        null_checks = " AND ".join(f"[{c}] IS NULL" for c in cols)
+        if null_checks:
+            cur.execute(f"DELETE FROM dbo.SelectionMst WHERE {null_checks}")
+        conn.commit()
+    return True, f"Removed '{value}' from {col}"

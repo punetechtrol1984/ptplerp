@@ -8,6 +8,7 @@ from user.queries.checklist_queries import (
     delete_checklist_by_id,
     fetch_checklist_by_id,
     fetch_recent_user_checklists,
+    fetch_selection_options,
     fetch_user_checklists,
     get_checklist_rev_info,
     insert_checklist,
@@ -33,7 +34,12 @@ def checklist_list():
 
 @checklist_bp.route("/api/industry-types", methods=["GET"])
 def get_industry_types():
-    return jsonify(INDUSTRY_TYPES)
+    return jsonify(fetch_selection_options()["industries"])
+
+
+@checklist_bp.route("/api/selection-options", methods=["GET"])
+def get_selection_options():
+    return jsonify(fetch_selection_options())
 
 
 @checklist_bp.route("/api/checklists", methods=["GET"])

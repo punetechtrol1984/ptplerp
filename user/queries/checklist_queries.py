@@ -96,6 +96,22 @@ def clean_payload(data):
     return cleaned
 
 
+def fetch_selection_options():
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT DISTINCT LTRIM(RTRIM(Industry)) FROM dbo.SelectionMst "
+            "WHERE Industry IS NOT NULL AND LTRIM(RTRIM(Industry)) <> '' ORDER BY 1"
+        )
+        industries = [r[0] for r in cur.fetchall()]
+        cur.execute(
+            "SELECT DISTINCT LTRIM(RTRIM(SalesUnit)) FROM dbo.SelectionMst "
+            "WHERE SalesUnit IS NOT NULL AND LTRIM(RTRIM(SalesUnit)) <> '' ORDER BY 1"
+        )
+        sales_units = [r[0] for r in cur.fetchall()]
+    return {"industries": industries, "sales_units": sales_units}
+
+
 def fetch_user_checklists(username, is_admin=False):
     with get_connection() as conn:
         cur = conn.cursor()

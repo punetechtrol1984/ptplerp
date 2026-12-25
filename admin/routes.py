@@ -2,15 +2,22 @@ import os
 from argon2 import PasswordHasher
 from flask import Blueprint, jsonify, redirect, request, send_from_directory, session, url_for
 from admin.queries.admin_queries import (
+    add_selection_column_values,
     create_email_config,
+    create_selection_mst,
     create_user,
     delete_email_config,
+    delete_selection_column_value,
+    delete_selection_mst,
     delete_user,
+    get_selection_columns,
     is_user_admin,
     list_all_users,
     list_email_configs,
+    list_selection_mst,
     reset_user_password,
     update_email_config,
+    update_selection_mst,
     update_user,
 )
 from user.queries.checklist_queries import row_to_dict
@@ -157,3 +164,86 @@ def api_delete_email_config(conf_id):
         return jsonify({"error": "Admin access required"}), 403
     ok, code, msg = delete_email_config(conf_id)
     return jsonify({"message" if ok else "error": msg}), code
+
+
+@admin_bp.route("/selection-master")
+def selection_master_page():
+    if not is_user_admin(session.get("user")):
+        return redirect(url_for("profile.home"))
+    return send_from_directory(FRONTEND_ADMIN_DIR, "selection_master.html")
+
+
+@admin_bp.route("/api/selection-mst", methods=["GET"])
+def api_list_selection_mst():
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    return jsonify(list_selection_mst(row_to_dict))
+
+
+@admin_bp.route("/api/selection-mst", methods=["POST"])
+def api_create_selection_mst():
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json(force=True) or {}
+    industry = (data.get("industry") or "").strip() or None
+    sales_unit = (data.get("sales_unit") or "").strip() or None
+    sales_branch = (data.get("sales_branch") or "").strip() or None
+    equipment = (data.get("equipment") or "").strip() or None
+    if not any((industry, sales_unit, sales_branch, equipment)):
+        return jsonify({"error": "Enter at least one field"}), 400
+    ok, msg = create_selection_mst(industry, sales_unit, sales_branch, equipment)
+    return jsonify({"message" if ok else "error": msg}), 201 if ok else 400
+
+
+@admin_bp.route("/api/selection-mst/<int:sel_id>", methods=["PUT"])
+def api_update_selection_mst(sel_id):
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json(force=True) or {}
+    industry = (data.get("industry") or "").strip() or None
+    sales_unit = (data.get("sales_unit") or "").strip() or None
+    sales_branch = (data.get("sales_branch") or "").strip() or None
+    equipment = (data.get("equipment") or "").strip() or None
+    if not any((industry, sales_unit, sales_branch, equipment)):
+        return jsonify({"error": "Enter at least one field"}), 400
+    ok, code, msg = update_selection_mst(sel_id, industry, sales_unit, sales_branch, equipment)
+    return jsonify({"message" if ok else "error": msg}), code
+
+
+@admin_bp.route("/api/selection-mst/<int:sel_id>", methods=["DELETE"])
+def api_delete_selection_mst(sel_id):
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    ok, code, msg = delete_selection_mst(sel_id)
+    return jsonify({"message" if ok else "error": msg}), code
+
+
+@admin_bp.route("/api/selection-mst/columns", methods=["GET"])
+def api_get_selection_columns():
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    return jsonify(get_selection_columns())
+
+
+@admin_bp.route("/api/selection-mst/columns", methods=["POST"])
+def api_add_selection_columns():
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json(force=True) or {}
+    col = (data.get("column") or "").strip()
+    values = data.get("values") or []
+    if not values:
+        return jsonify({"error": "Enter at least one value"}), 400
+    ok, msg = add_selection_column_values(col, values)
+    return jsonify({"message" if ok else "error": msg}), 200 if ok else 400
+
+
+@admin_bp.route("/api/selection-mst/columns", methods=["DELETE"])
+def api_delete_selection_column():
+    if not is_user_admin(session.get("user")):
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json(force=True) or {}
+    col = (data.get("column") or "").strip()
+    val = (data.get("value") or "").strip()
+    ok, msg = delete_selection_column_value(col, val)
+    return jsonify({"message" if ok else "error": msg}), 200 if ok else 400

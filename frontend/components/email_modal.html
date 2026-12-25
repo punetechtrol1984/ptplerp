@@ -1,0 +1,30 @@
+<div id="emailModal" class="view-modal no-print" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:999; align-items:center; justify-content:center;">
+    <div class="view-modal-content" style="max-width: 680px; width: 92%; background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,0.2);">
+        <div class="view-modal-header" style="display:flex; justify-content:space-between; align-items:center; background:#b91c1c; color:#fff; padding:12px 18px;">
+            <h3 style="margin:0; font-size:16px;">Send Checklist via Email</h3>
+            <button type="button" id="btnCloseEmailModal" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
+        </div>
+        <div class="view-modal-body" style="padding: 20px;">
+            <form id="emailForm" autocomplete="off">
+                <div id="emailModalStatus" style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:4px; font-size:13px; font-weight:600;"></div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display:block; font-weight:600; margin-bottom:4px;">Receiver Email ID(s)</label>
+                    <input type="text" id="emailTo" autocomplete="off" required placeholder="Separate multiple emails with comma or space" style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px; box-sizing:border-box;" />
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display:block; font-weight:600; margin-bottom:4px;">CC Email ID(s) (optional)</label>
+                    <input type="text" id="emailCc" autocomplete="off" placeholder="Optional CC emails separated by comma or space" style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px; box-sizing:border-box;" />
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display:block; font-weight:600; margin-bottom:4px;">Subject</label>
+                    <input type="text" id="emailSubject" autocomplete="off" value="CHECK LIST COVER NOTE" required style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px; box-sizing:border-box;" />
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <label style="display:block; font-weight:600; margin-bottom:4px;">Body</label>
+                    <textarea id="emailBody" rows="6" placeholder="Optional message..." style="width:100%; padding:9px; border:1px solid #fca5a5; border-radius:4px; font-size:14px; box-sizing:border-box;"></textarea>
+                </div>
+                <button type="submit" id="btnSendEmail" class="btn-view" style="width:100%; padding:10px; font-size:15px; background:#b91c1c; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:600;">Send Email</button>
+            </form>
+        </div>
+    </div>
+</div>
