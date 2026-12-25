@@ -65,7 +65,24 @@ def api_login():
         with get_connection() as conn:
             cur = conn.cursor()
             cur.execute("UPDATE dbo.AppStats SET stat_value = stat_value + 1 WHERE stat_key = 'total_logins'")
-            cur.execute("UPDATE dbo.USERS SET LastLogon = DATEADD(minute, 330, GETUTCDATE()) WHERE username = ?", (row[0],))
+            ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
+            if ip.count(":") == 1:
+                ip = ip.split(":")[0]
+            loc = None
+            if ip and ip not in ("127.0.0.1", "::1"):
+                try:
+                    import json, urllib.request
+                    with urllib.request.urlopen(f"http://ip-api.com/json/{ip}?fields=city,country", timeout=2) as resp:
+                        geo = json.loads(resp.read().decode("utf-8"))
+                        parts = [p for p in (geo.get("city"), geo.get("country")) if p]
+                        if parts:
+                            loc = ", ".join(parts)
+                except Exception:
+                    pass
+            cur.execute(
+                "UPDATE dbo.USERS SET LastLogon = DATEADD(minute, 330, GETUTCDATE()), LastLoginIP = ?, LastLoginLocation = ? WHERE username = ?",
+                (ip or None, loc, row[0]),
+            )
             conn.commit()
     except Exception:
         pass
