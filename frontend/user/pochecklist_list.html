@@ -167,7 +167,7 @@
             <a href="/" class="topbar-brand" style="text-decoration:none; color:#ffffff;">PTPL PO Checklist List</a>
         </div>
         <div class="topbar-right" style="position: relative;">
-            <button type="button" class="user-badge" id="userBadge" style="cursor:pointer;">—</button>
+            <button type="button" class="user-badge" id="userBadge" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><img id="userBadgePhoto" src="/api/profile/photo" alt="" onerror="this.style.display='none'" style="width:24px; height:24px; border-radius:50%; object-fit:cover;" /><span id="userBadgeText">—</span></button>
             <div id="userMenu"
                 style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #fca5a5; border-radius:8px; min-width:140px; box-shadow:0 6px 18px rgba(127,29,29,0.15); z-index:300; overflow:hidden;">
                 <a href="/profile"
@@ -500,12 +500,13 @@
             userMenu.style.display = "none";
         });
         const cachedUser = sessionStorage.getItem("ptpl_user");
-        if (cachedUser) userBadge.textContent = cachedUser;
+        const userBadgeText = document.getElementById("userBadgeText");
+        if (cachedUser && userBadgeText) userBadgeText.textContent = cachedUser;
 
         let currentFullname = "";
         fetch("/api/me").then(r => r.json()).then(d => {
             if (d.username) {
-                userBadge.textContent = d.username;
+                if (userBadgeText) userBadgeText.textContent = d.username;
                 currentFullname = d.fullname || d.username;
                 sessionStorage.setItem("ptpl_user", d.username);
             }

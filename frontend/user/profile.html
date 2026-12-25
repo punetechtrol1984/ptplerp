@@ -68,7 +68,10 @@
             <a href="/" class="topbar-brand" style="text-decoration:none; color:#ffffff;">PTPL</a>
         </div>
         <div class="topbar-right" style="position: relative;">
-            <button type="button" class="user-badge" id="userBadge" style="cursor:pointer;">—</button>
+            <button type="button" class="user-badge" id="userBadge" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                <img id="userBadgePhoto" src="/api/profile/photo" alt="" onerror="this.style.display='none'" style="width:24px; height:24px; border-radius:50%; object-fit:cover;" />
+                <span id="userBadgeText">—</span>
+            </button>
             <div id="userMenu" style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #fca5a5; border-radius:8px; min-width:140px; box-shadow:0 6px 18px rgba(127,29,29,0.15); z-index:300; overflow:hidden;">
                 <a href="/profile" style="display:block; padding:10px 14px; color:#261414; text-decoration:none; font-size:13.5px; font-weight:600; border-bottom:1px solid #fee2e2;">Profile</a>
                 <a href="/logout" style="display:block; padding:10px 14px; color:#b91c1c; text-decoration:none; font-size:13.5px; font-weight:600;">Log Out</a>
@@ -98,9 +101,17 @@
 
     <main class="dashboard-main">
         <div class="content-container">
-            <div class="welcome-card">
-                <p class="welcome-label">User Info</p>
-                <h1 class="welcome-name" id="profileUsername">—</h1>
+            <div class="welcome-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+                <div>
+                    <p class="welcome-label">User Info</p>
+                    <h1 class="welcome-name" id="profileUsername">—</h1>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin:6px 8px 6px 0;">
+                    <img id="profilePhoto" src="/api/profile/photo" alt="Profile" onerror="this.style.display='none'" style="width:96px; height:96px; border-radius:8px; object-fit:cover; border:2px solid #fca5a5;" />
+                    <input type="file" id="photoInput" accept="image/*" style="display:none;" />
+                    <button type="button" id="btnUploadPhoto" class="btn-primary-red" style="padding:6px 12px; font-size:12px; cursor:pointer;">Upload Photo</button>
+                    <span id="photoMsg" style="font-size:12px; font-weight:600;"></span>
+                </div>
             </div>
 
             <div class="tab-content-card">
@@ -175,14 +186,15 @@
         });
 
         const cachedUser = sessionStorage.getItem("ptpl_user");
-        if (cachedUser) userBadge.textContent = cachedUser;
+        const userBadgeText = document.getElementById("userBadgeText");
+        if (cachedUser && userBadgeText) userBadgeText.textContent = cachedUser;
 
         fetch("/api/me?include_smtp=1")
             .then(r => r.json())
             .then(d => {
                 if (d.username) {
                     document.getElementById("profileUsername").textContent = d.username;
-                    userBadge.textContent = d.username;
+                    if (userBadgeText) userBadgeText.textContent = d.username;
                     sessionStorage.setItem("ptpl_user", d.username);
                 }
                 if (d.administrator) {
@@ -191,6 +203,45 @@
                 if (d.email) document.getElementById("email").value = d.email;
                 if (d.email_password) document.getElementById("emailPassword").value = d.email_password;
             });
+
+        document.getElementById("btnUploadPhoto").addEventListener("click", () => {
+            const btn = document.getElementById("btnUploadPhoto");
+            if (!btn.disabled) document.getElementById("photoInput").click();
+        });
+
+        document.getElementById("photoInput").addEventListener("change", async () => {
+            const btn = document.getElementById("btnUploadPhoto");
+            const fileInput = document.getElementById("photoInput");
+            const photoMsg = document.getElementById("photoMsg");
+            if (btn.disabled || !fileInput.files || !fileInput.files[0]) return;
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Uploading...";
+            photoMsg.textContent = "";
+            try {
+                const fd = new FormData();
+                fd.append("photo", fileInput.files[0]);
+                const res = await fetch("/api/profile/photo", { method: "POST", body: fd });
+                const data = await res.json();
+                photoMsg.style.color = res.ok ? "#166534" : "#991b1b";
+                photoMsg.textContent = data.message || data.error;
+                setTimeout(() => { photoMsg.textContent = ""; }, 5000);
+                if (res.ok) {
+                    const img = document.getElementById("profilePhoto");
+                    img.src = "/api/profile/photo?t=" + Date.now();
+                    img.style.display = "block";
+                    const badgeImg = document.getElementById("userBadgePhoto");
+                    if (badgeImg) {
+                        badgeImg.src = "/api/profile/photo?t=" + Date.now();
+                        badgeImg.style.display = "inline-block";
+                    }
+                    fileInput.value = "";
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        });
 
         document.getElementById("toggleEmailPw").addEventListener("click", () => {
             const inp = document.getElementById("emailPassword");

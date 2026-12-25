@@ -12,7 +12,7 @@ def is_user_admin(username):
 def list_all_users(row_to_dict):
     with get_connection() as conn:
         cur = conn.cursor()
-        cur.execute("SELECT id, username, fullname, email, email_password, tk_no, administrator, created_at FROM dbo.USERS ORDER BY id")
+        cur.execute("SELECT id, username, fullname, email, email_password, tk_no, administrator, LastLogon, created_at FROM dbo.USERS ORDER BY id")
         return [row_to_dict(cur, r) for r in cur.fetchall()]
 
 

@@ -58,3 +58,18 @@ def update_user_password(username, password_hash):
         cur = conn.cursor()
         cur.execute("UPDATE dbo.USERS SET password = ? WHERE username = ?", (password_hash, username))
         conn.commit()
+
+
+def get_user_photo(username):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT photo FROM dbo.USERS WHERE username = ?", (username,))
+        row = cur.fetchone()
+        return bytes(row[0]) if row and row[0] is not None else None
+
+
+def update_user_photo(username, photo_bytes):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("UPDATE dbo.USERS SET photo = ? WHERE username = ?", (photo_bytes, username))
+        conn.commit()

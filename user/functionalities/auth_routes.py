@@ -65,6 +65,7 @@ def api_login():
         with get_connection() as conn:
             cur = conn.cursor()
             cur.execute("UPDATE dbo.AppStats SET stat_value = stat_value + 1 WHERE stat_key = 'total_logins'")
+            cur.execute("UPDATE dbo.USERS SET LastLogon = DATEADD(minute, 330, GETUTCDATE()) WHERE username = ?", (row[0],))
             conn.commit()
     except Exception:
         pass

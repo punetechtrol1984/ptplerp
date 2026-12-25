@@ -1,11 +1,13 @@
 import os
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from flask import Blueprint, jsonify, request, send_from_directory, session
+from flask import Blueprint, Response, jsonify, request, send_from_directory, session
 from user.queries.user_queries import (
     get_user_password_hash,
+    get_user_photo,
     get_user_smtp_and_fullname,
     update_user_password,
+    update_user_photo,
     update_user_smtp,
 )
 
@@ -87,3 +89,23 @@ def api_change_password():
     update_user_password(username, ph.hash(new_pw))
     session["must_change_password"] = False
     return jsonify({"message": "Password updated successfully"})
+
+
+@profile_bp.route("/api/profile/photo", methods=["GET"])
+def api_get_profile_photo():
+    photo = get_user_photo(session.get("user"))
+    if not photo:
+        return "", 404
+    return Response(photo, mimetype="image/png")
+
+
+@profile_bp.route("/api/profile/photo", methods=["POST"])
+def api_upload_profile_photo():
+    file = request.files.get("photo")
+    if not file or not file.filename:
+        return jsonify({"error": "Please select an image file"}), 400
+    data = file.read()
+    if len(data) > 2 * 1024 * 1024:
+        return jsonify({"error": "Image must be under 2 MB"}), 400
+    update_user_photo(session.get("user"), data)
+    return jsonify({"message": "Profile photo updated"})
