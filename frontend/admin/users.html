@@ -300,7 +300,7 @@
                     <td>${u.fullname || "-"}</td>
                     <td>${u.email || "-"}</td>
                     <td>${u.tk_no ?? "-"}</td>
-                    <td>${fmtLastLogon(u.LastLogon)}${u.LastLoginIP ? `<br><small style="color:#6b7280;">${u.LastLoginIP}${u.LastLoginLocation ? " (" + u.LastLoginLocation + ")" : ""}</small>` : ""}</td>
+                    <td>${fmtLastLogon(u.LastLogon)}${u.LastLoginIP ? `<br><small style="color:#6b7280;">${u.LastLoginIP}${u.LastLoginLocation ? " (" + u.LastLoginLocation + ")" : ""}</small>` : ""}${u.LastLoginDevice ? `<br><small style="color:#6b7280;">${u.LastLoginDevice}${u.LastLoginISP ? " • " + u.LastLoginISP : ""}</small>` : ""}</td>
                     <td>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                             <button type="button" class="btn-primary-red" style="padding:4px 10px; font-size:12px; cursor:pointer;" onclick="editUser(${u.id})">Edit</button>

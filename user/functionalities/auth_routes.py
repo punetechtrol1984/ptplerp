@@ -69,19 +69,26 @@ def api_login():
             if ip.count(":") == 1:
                 ip = ip.split(":")[0]
             loc = None
+            isp = None
             if ip and ip not in ("127.0.0.1", "::1"):
                 try:
                     import json, urllib.request
-                    with urllib.request.urlopen(f"http://ip-api.com/json/{ip}?fields=city,country", timeout=2) as resp:
+                    with urllib.request.urlopen(f"http://ip-api.com/json/{ip}?fields=city,country,isp", timeout=2) as resp:
                         geo = json.loads(resp.read().decode("utf-8"))
                         parts = [p for p in (geo.get("city"), geo.get("country")) if p]
                         if parts:
                             loc = ", ".join(parts)
+                        isp = geo.get("isp") or None
                 except Exception:
                     pass
+            ua = request.headers.get("User-Agent") or ""
+            browser = "Edge" if "Edg" in ua else ("Chrome" if "Chrome" in ua else ("Firefox" if "Firefox" in ua else ("Safari" if "Safari" in ua else "Other")))
+            os_name = "Windows" if "Windows" in ua else ("Android" if "Android" in ua else ("iOS" if ("iPhone" in ua or "iPad" in ua) else ("macOS" if "Mac OS" in ua else ("Linux" if "Linux" in ua else "Other"))))
+            dev_type = "Mobile" if any(k in ua for k in ("Mobile", "Android", "iPhone")) else ("Tablet" if "iPad" in ua else "Desktop")
+            device_info = f"{browser} • {os_name} • {dev_type}"
             cur.execute(
-                "UPDATE dbo.USERS SET LastLogon = DATEADD(minute, 330, GETUTCDATE()), LastLoginIP = ?, LastLoginLocation = ? WHERE username = ?",
-                (ip or None, loc, row[0]),
+                "UPDATE dbo.USERS SET LastLogon = DATEADD(minute, 330, GETUTCDATE()), LastLoginIP = ?, LastLoginLocation = ?, LastLoginDevice = ?, LastLoginISP = ? WHERE username = ?",
+                (ip or None, loc, device_info, isp, row[0]),
             )
             conn.commit()
     except Exception:
