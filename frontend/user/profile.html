@@ -118,24 +118,44 @@
                 </form>
             </div>
 
-            <div class="tab-content-card">
-                <h3>Update Login Password</h3>
-                <div id="msgBox" class="msg-box"></div>
-                <form id="pwForm" autocomplete="off">
-                    <div class="form-group">
-                        <label for="currentPassword">Current Password</label>
-                        <input type="password" id="currentPassword" required />
-                    </div>
-                    <div class="form-group">
-                        <label for="newPassword">New Password</label>
-                        <input type="password" id="newPassword" required />
-                    </div>
-                    <div class="form-group">
-                        <label for="confirmPassword">Confirm New Password</label>
-                        <input type="password" id="confirmPassword" required />
-                    </div>
-                    <button type="submit" class="btn-primary-red" style="cursor:pointer;">Update Password</button>
-                </form>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:18px;">
+                <div class="tab-content-card" style="margin-bottom:0;">
+                    <h3>Update Login Password</h3>
+                    <div id="msgBox" class="msg-box"></div>
+                    <form id="pwForm" autocomplete="off">
+                        <div class="form-group">
+                            <label for="currentPassword">Current Password</label>
+                            <input type="password" id="currentPassword" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" required />
+                        </div>
+                        <button type="submit" class="btn-primary-red" style="cursor:pointer;">Update Password</button>
+                    </form>
+                </div>
+
+                <div class="tab-content-card" style="margin-bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+                    <h3>Setup Fingerprint Login</h3>
+                    <div id="fpMsgBox" class="msg-box" style="width:100%;"></div>
+                    <svg id="fpIcon" xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin:14px 0;">
+                        <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/>
+                        <path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/>
+                        <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+                        <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+                        <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+                        <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+                        <path d="M2 16h.01"/>
+                        <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+                        <path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/>
+                    </svg>
+                    <p id="fpStatusText" style="font-size:13px; color:#573636; margin:0 0 14px;">Checking device fingerprint support...</p>
+                    <button type="button" id="btnSetupFp" class="btn-primary-red" style="cursor:pointer;" disabled>Setup Fingerprint</button>
+                </div>
             </div>
         </div>
     </main>
@@ -168,6 +188,11 @@
                 }
                 if (d.email) document.getElementById("email").value = d.email;
                 if (d.email_password) document.getElementById("emailPassword").value = d.email_password;
+                const fpIcon = document.getElementById("fpIcon");
+                if (d.has_fingerprint && fpIcon) {
+                    fpIcon.setAttribute("stroke", "#16a34a");
+                    document.getElementById("fpStatusText").textContent = "Fingerprint login is active.";
+                }
             });
 
         document.getElementById("btnUploadPhoto").addEventListener("click", () => {
@@ -445,6 +470,72 @@
             const smtpEmail = document.getElementById("smtpEmail");
             if (smtpEmail) smtpEmail.focus();
         }
+        (async function initFingerprint() {
+            const btn = document.getElementById("btnSetupFp");
+            const statusText = document.getElementById("fpStatusText");
+            const fpIcon = document.getElementById("fpIcon");
+            const fpMsgBox = document.getElementById("fpMsgBox");
+            if (!window.PublicKeyCredential || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+                statusText.textContent = "Fingerprint scanner not supported on this browser.";
+                return;
+            }
+            const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false);
+            if (!available) {
+                statusText.textContent = "No inbuilt fingerprint/biometric scanner found on this device.";
+                return;
+            }
+            btn.disabled = false;
+            if (fpIcon.getAttribute("stroke") !== "#16a34a") {
+                statusText.textContent = "Not set up yet. Click below to register your fingerprint.";
+            }
+            btn.addEventListener("click", async () => {
+                if (btn.disabled) return;
+                const origText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = "Scanning...";
+                fpMsgBox.style.display = "none";
+                try {
+                    const challenge = new Uint8Array(32);
+                    crypto.getRandomValues(challenge);
+                    const username = document.getElementById("profileUsername").textContent || "user";
+                    const cred = await navigator.credentials.create({
+                        publicKey: {
+                            challenge,
+                            rp: { name: "PTPL ERP" },
+                            user: {
+                                id: new TextEncoder().encode(username),
+                                name: username,
+                                displayName: username,
+                            },
+                            pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+                            authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+                            timeout: 60000,
+                        },
+                    });
+                    const res = await fetch("/api/profile/fingerprint", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ cred_id: cred.id }),
+                    });
+                    const data = await res.json();
+                    fpMsgBox.textContent = data.message || data.error;
+                    fpMsgBox.className = "msg-box " + (res.ok ? "msg-ok" : "msg-err");
+                    fpMsgBox.style.display = "block";
+                    if (res.ok) {
+                        fpIcon.setAttribute("stroke", "#16a34a");
+                        statusText.textContent = "Fingerprint login is active.";
+                    }
+                } catch (err) {
+                    fpMsgBox.textContent = err.message || "Fingerprint setup cancelled or failed.";
+                    fpMsgBox.className = "msg-box msg-err";
+                    fpMsgBox.style.display = "block";
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            });
+        })();
+
     </script>
     <script src="/components/layout.js"></script>
 </body>

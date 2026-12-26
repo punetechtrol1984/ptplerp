@@ -103,3 +103,43 @@ def api_login():
         "default_password": session["must_change_password"],
         "must_set_smtp": session["must_set_smtp"],
     })
+
+
+@auth_bp.route("/api/fingerprint-login", methods=["POST"])
+def api_fingerprint_login():
+    data = request.get_json(force=True) or {}
+    username = (data.get("username") or "").strip()
+    cred_id = (data.get("cred_id") or "").strip()
+    if not username or not cred_id:
+        return jsonify({"error": "Username and fingerprint credential are required"}), 400
+
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT username, fullname, administrator, WebAuthnCredId FROM dbo.USERS WHERE username = ?",
+            (username,),
+        )
+        row = cur.fetchone()
+    if not row or not row[3] or row[3] != cred_id:
+        return jsonify({"error": "Fingerprint not recognized for this user"}), 401
+
+    session["user"] = row[0]
+    session["fullname"] = row[1] or row[0]
+    session["administrator"] = bool(row[2])
+    session["must_change_password"] = False
+    from user.queries.user_queries import get_user_smtp_and_fullname
+    smtp_row = get_user_smtp_and_fullname(row[0])
+    session["must_set_smtp"] = not (smtp_row and smtp_row[0] and smtp_row[1])
+    try:
+        with get_connection() as conn:
+            cur = conn.cursor()
+            cur.execute("UPDATE dbo.AppStats SET stat_value = stat_value + 1 WHERE stat_key = 'total_logins'")
+            cur.execute("UPDATE dbo.USERS SET LastLogon = DATEADD(minute, 330, GETUTCDATE()) WHERE username = ?", (row[0],))
+            conn.commit()
+    except Exception:
+        pass
+    return jsonify({
+        "message": "Login successful",
+        "user": row[0],
+        "must_set_smtp": session["must_set_smtp"],
+    })

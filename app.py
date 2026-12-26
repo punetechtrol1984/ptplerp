@@ -18,7 +18,7 @@ def require_login():
     # session.setdefault("user", "admin")
     # return None
     #----------------------------------------------------------
-    open_paths = {"/login", "/api/login", "/api/captcha", "/logout", "/api/db-status", "/api/login-count"}
+    open_paths = {"/login", "/api/login", "/api/fingerprint-login", "/api/captcha", "/logout", "/api/db-status", "/api/login-count"}
     if request.path in open_paths or request.path.endswith((".css", ".js", ".png", ".jpg", ".svg", ".ico")):
         return None
     if "user" not in session:

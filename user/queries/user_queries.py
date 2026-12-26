@@ -73,3 +73,18 @@ def update_user_photo(username, photo_bytes):
         cur = conn.cursor()
         cur.execute("UPDATE dbo.USERS SET photo = ? WHERE username = ?", (photo_bytes, username))
         conn.commit()
+
+
+def get_user_webauthn_id(username):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT WebAuthnCredId FROM dbo.USERS WHERE username = ?", (username,))
+        row = cur.fetchone()
+        return row[0] if row and row[0] else None
+
+
+def update_user_webauthn_id(username, cred_id):
+    with get_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("UPDATE dbo.USERS SET WebAuthnCredId = ? WHERE username = ?", (cred_id, username))
+        conn.commit()

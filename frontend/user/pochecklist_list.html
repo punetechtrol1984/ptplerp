@@ -198,6 +198,9 @@
                         </span>
                     </label>
                     <button type="button" id="btnFilterDates" class="btn-view" style="padding:8px 14px;">Filter</button>
+                    <select id="userFilterSelect" class="admin-only" style="display:none; padding:7px 10px; border:1px solid #fca5a5; border-radius:6px; font-size:13px;">
+                        <option value="">All Users</option>
+                    </select>
                     <label
                         style="font-size:13px; font-weight:600; color:#7f1d1d; margin-left:auto; display:inline-flex; align-items:center; gap:6px;">Rows:
                         <select id="perPageSelect"
@@ -361,8 +364,19 @@ ${currentFullname || ""}.`,
             if (d.administrator) {
                 isAdmin = true;
                 document.querySelectorAll(".admin-only").forEach(el => {
-                    el.style.display = (el.tagName === "TH" || el.tagName === "TD") ? "table-cell" : "block";
+                    el.style.display = (el.tagName === "TH" || el.tagName === "TD") ? "table-cell" : (el.tagName === "SELECT" ? "inline-block" : "block");
                 });
+                fetch("/api/users").then(r => r.json()).then(users => {
+                    const sel = document.getElementById("userFilterSelect");
+                    if (sel && Array.isArray(users)) {
+                        users.forEach(u => {
+                            const opt = document.createElement("option");
+                            opt.value = u.username;
+                            opt.textContent = u.fullname ? `${u.username} (${u.fullname})` : u.username;
+                            sel.appendChild(opt);
+                        });
+                    }
+                }).catch(() => {});
                 renderRows(allRows);
             }
         });
@@ -392,18 +406,21 @@ ${currentFullname || ""}.`,
             const from = document.getElementById("fromDate").value.trim();
             const to = document.getElementById("toDate").value.trim();
             const perPage = document.getElementById("perPageSelect").value;
-            return `${from}|${to}|${perPage}|${page}`;
+            const userVal = document.getElementById("userFilterSelect").value;
+            return `${from}|${to}|${perPage}|${userVal}|${page}`;
         }
 
         function buildUrl(page) {
             const from = document.getElementById("fromDate").value.trim();
             const to = document.getElementById("toDate").value.trim();
             const perPage = document.getElementById("perPageSelect").value;
+            const userVal = document.getElementById("userFilterSelect").value;
             const params = new URLSearchParams();
             if (from && to) {
                 params.set("from", from);
                 params.set("to", to);
             }
+            if (userVal) params.set("user", userVal);
             params.set("page", page);
             params.set("per_page", perPage);
             return `/api/checklists/recent?${params.toString()}`;
@@ -482,6 +499,10 @@ ${currentFullname || ""}.`,
             loadChecklistsByDate(1);
         });
         document.getElementById("perPageSelect").addEventListener("change", () => {
+            pageCache = {};
+            loadChecklistsByDate(1);
+        });
+        document.getElementById("userFilterSelect").addEventListener("change", () => {
             pageCache = {};
             loadChecklistsByDate(1);
         });

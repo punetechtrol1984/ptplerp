@@ -6,9 +6,11 @@ from user.queries.user_queries import (
     get_user_password_hash,
     get_user_photo,
     get_user_smtp_and_fullname,
+    get_user_webauthn_id,
     update_user_password,
     update_user_photo,
     update_user_smtp,
+    update_user_webauthn_id,
 )
 
 profile_bp = Blueprint("profile", __name__)
@@ -49,12 +51,14 @@ def api_me():
             "email": email,
             "email_password": email_password,
             "administrator": is_admin,
+            "has_fingerprint": bool(get_user_webauthn_id(username)),
         })
 
     return jsonify({
         "username": username,
         "fullname": fullname,
         "administrator": is_admin,
+        "has_fingerprint": bool(get_user_webauthn_id(username)),
     })
 
 
@@ -109,3 +113,13 @@ def api_upload_profile_photo():
         return jsonify({"error": "Image must be under 2 MB"}), 400
     update_user_photo(session.get("user"), data)
     return jsonify({"message": "Profile photo updated"})
+
+
+@profile_bp.route("/api/profile/fingerprint", methods=["POST"])
+def api_save_fingerprint():
+    data = request.get_json(force=True) or {}
+    cred_id = (data.get("cred_id") or "").strip()
+    if not cred_id:
+        return jsonify({"error": "Invalid credential"}), 400
+    update_user_webauthn_id(session.get("user"), cred_id)
+    return jsonify({"message": "Fingerprint login enabled"})

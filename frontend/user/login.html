@@ -158,8 +158,57 @@
                     <input type="text" id="captcha" name="captcha" placeholder="Enter characters above" required />
                 </div>
                 <button type="submit" class="btn-login">Login</button>
+                <button type="button" id="btnFpLogin" class="btn-login" style="display:none; margin-top:8px; background:#1e293b;" onclick="loginWithFingerprint()">Login with Fingerprint</button>
                 <div id="loginCounter" style="text-align:right; margin-top:10px; font-size:12px; font-weight:600; color:#fef9c3;"></div>
             </form>
+            <script>
+            (function() {
+                if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+                    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(avail) {
+                        if (avail) {
+                            var btn = document.getElementById("btnFpLogin");
+                            if (btn) btn.style.display = "block";
+                        }
+                    }).catch(function() {});
+                }
+            })();
+
+            async function loginWithFingerprint() {
+                var errEl = document.getElementById("errorMsg");
+                var username = (document.getElementById("username").value || "").trim();
+                if (!username) {
+                    if (errEl) { errEl.textContent = "Please enter your username first."; errEl.style.display = "block"; }
+                    document.getElementById("username").focus();
+                    return;
+                }
+                if (errEl) errEl.style.display = "none";
+                try {
+                    var challenge = new Uint8Array(32);
+                    window.crypto.getRandomValues(challenge);
+                    var assertion = await navigator.credentials.get({
+                        publicKey: {
+                            challenge: challenge,
+                            timeout: 60000,
+                            userVerification: "required"
+                        }
+                    });
+                    var credId = btoa(String.fromCharCode.apply(null, new Uint8Array(assertion.rawId)));
+                    var res = await fetch("/api/fingerprint-login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ username: username, cred_id: credId })
+                    });
+                    var data = await res.json();
+                    if (!res.ok) {
+                        if (errEl) { errEl.textContent = data.error || "Fingerprint login failed."; errEl.style.display = "block"; }
+                        return;
+                    }
+                    window.location.href = data.must_set_smtp ? "/profile" : "/";
+                } catch (e) {
+                    if (errEl) { errEl.textContent = "Fingerprint verification cancelled or failed."; errEl.style.display = "block"; }
+                }
+            }
+            </script>
         </div>
     </div>
 

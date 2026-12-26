@@ -28,10 +28,19 @@
             cursor: not-allowed !important;
             opacity: 0.7;
         }
+
         @keyframes revFade {
-            0%, 100% { opacity: 0.35; }
-            50% { opacity: 1; }
+
+            0%,
+            100% {
+                opacity: 0.35;
+            }
+
+            50% {
+                opacity: 1;
+            }
         }
+
         .rev-badge-pulse {
             animation: revFade 1.8s ease-in-out infinite;
         }
@@ -47,7 +56,8 @@
     <main class="sheet-container">
         <form id="checklistForm" autocomplete="off">
             <div class="sheet-header" style="position:relative;">
-                <span id="revBadge" class="rev-badge-pulse" style="display:none; position:absolute; left:16px; background:#ffffff; color:#b91c1c; padding:4px 10px; border-radius:6px; font-size:13px; font-weight:700;"></span>
+                <span id="revBadge" class="rev-badge-pulse"
+                    style="display:none; position:absolute; left:16px; background:#ffffff; color:#b91c1c; padding:4px 10px; border-radius:6px; font-size:13px; font-weight:700;"></span>
                 <h1 style="color: white ;" class="sheet-title">CHECK LIST COVER NOTE</h1>
                 <span id="printDateTime" class="print-datetime"></span>
             </div>
@@ -113,12 +123,12 @@
             <table class="excel-table mt-sm mobile-pair-table">
                 <thead>
                     <tr>
-                        <th style="width:28%">Product Name/Description</th>
-                        <th style="width:9%">Total QTY</th>
-                        <th style="width:13%">Total PO Value</th>
-                        <th style="width:11%">Discount %</th>
-                        <th style="width:13%">Discounted price</th>
-                        <th style="width:10%">Effective Discount (%)</th>
+                        <th style="width:28%">Product Name/Description *</th>
+                        <th style="width:9%">Total QTY *</th>
+                        <th style="width:13%">Total PO Value *</th>
+                        <th style="width:11%">Discount % *</th>
+                        <th style="width:13%">Discounted price *</th>
+                        <th style="width:10%">Effective Discount (%) *</th>
                         <th style="width:16%">Remark</th>
                     </tr>
                 </thead>
@@ -153,7 +163,7 @@
                     <col style="width: 14%" />
                 </colgroup>
                 <tr>
-                    <th>A) Payment Terms :</th>
+                    <th>A) Payment Terms : *</th>
                     <td colspan="5"><input type="text" name="payment_terms" /></td>
                 </tr>
                 <tr>
@@ -209,8 +219,8 @@
                     </td>
                 </tr>
                 <tr>
-                    <th rowspan="2">E) Price Basis (Ex works)</th>
-                    <td rowspan="2" colspan="2">
+                    <th>E) Price Basis (Ex works)</th>
+                    <td>
                         <select name="price_basis">
                             <option value="">-- Select --</option>
                             <option value="Pune">Pune</option>
@@ -218,7 +228,7 @@
                         </select>
                     </td>
                     <th>FREIGHT :</th>
-                    <td colspan="2">
+                    <td>
                         <select name="freight">
                             <option value="">-- Select --</option>
                             <option value="By Customer">By Customer</option>
@@ -226,10 +236,8 @@
                             <option value="NA">NA</option>
                         </select>
                     </td>
-                </tr>
-                <tr>
                     <th>Freight Mode :</th>
-                    <td colspan="2">
+                    <td>
                         <select name="freight_mode">
                             <option value="">-- Select --</option>
                             <option value="Collection">Collection</option>
@@ -241,15 +249,15 @@
                 </tr>
                 <tr>
                     <th>F) PACKING CHARGES:</th>
-                    <td colspan="5">
+                    <td colspan="2">
                         <select name="packing_charges">
                             <option value="">-- Select --</option>
                             <option value="Inclusive">Inclusive</option>
                             <option value="Extra">Extra</option>
                         </select>
-
-
-
+                    </td>
+                    <th>Packing Type</th>
+                    <td colspan="2">
                         <select name="packing_Type">
                             <option value="">-- Select --</option>
                             <option value="Corrugated_Boxes">Corrugated Boxes</option>
@@ -258,7 +266,6 @@
                             <option value="Sea_Worthy_with_fumigation_Certificate">Sea-Worthy with fumigation
                                 Certificate</option>
                         </select>
-
                     </td>
                 </tr>
                 <tr>
@@ -300,7 +307,7 @@
                     <td colspan="5"><input type="text" name="name_of_transporter" /></td>
                 </tr>
                 <tr>
-                    <th>K) Delivery Period:</th>
+                    <th>K) Delivery Period: *</th>
                     <td colspan="5"><input type="text" name="delivery_period" /></td>
                 </tr>
                 <tr>
@@ -885,6 +892,24 @@
                 document.getElementById("poNoInput").focus();
                 return;
             }
+            const requiredFields = [
+                ["product_name", "Product Description"],
+                ["total_qty", "Total Quantity"],
+                ["total_po_value", "Total PO Value"],
+                ["discount", "Discount %"],
+                ["discounted_price", "Discounted Price"],
+                ["effective_discount", "Effective Discount (%)"],
+                ["payment_terms", "Payment Terms"],
+                ["delivery_period", "Delivery Period"],
+            ];
+            for (const [name, label] of requiredFields) {
+                const el = form.elements[name];
+                if (el && !String(el.value || "").trim()) {
+                    showToast(`${label} is required`, true);
+                    el.focus();
+                    return;
+                }
+            }
             saveBtn.disabled = true;
             saveBtn.textContent = "Saving...";
             try {
@@ -1076,7 +1101,7 @@ ${currentUsername}.`,
             document.getElementById("checklistDate").value = today;
         }
 
-        
+
 
         document.querySelectorAll('input[type="number"]').forEach(inp => {
             inp.addEventListener("wheel", e => e.preventDefault(), { passive: false });
@@ -1112,7 +1137,7 @@ ${currentUsername}.`,
                         setFormReadOnly(true);
                         return;
                     }
-                } catch (_) {}
+                } catch (_) { }
             }
             const draft = getDraftCookie();
             if (draft) {

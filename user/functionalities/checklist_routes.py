@@ -55,7 +55,11 @@ def list_recent_checklists():
     to_date = (request.args.get("to") or "").strip()
     page = request.args.get("page", type=int)
     per_page = request.args.get("per_page", type=int)
-    return jsonify(fetch_recent_user_checklists(user, from_date, to_date, is_admin=is_user_admin(user), page=page, per_page=per_page))
+    filter_user = (request.args.get("user") or "").strip()
+    is_admin = session.get("administrator")
+    if is_admin is None:
+        is_admin = is_user_admin(user)
+    return jsonify(fetch_recent_user_checklists(user, from_date, to_date, is_admin=bool(is_admin), page=page, per_page=per_page, filter_user=filter_user))
 
 
 @checklist_bp.route("/api/checklists/<int:checklist_id>", methods=["GET"])
